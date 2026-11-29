@@ -163,7 +163,7 @@ aios_guest_ensure_desktop() {
 
   # 4. Chrome : accessibilité forcée (sinon Chrome n'expose AUCUN champ texte
   #    à AT-SPI et la détection du clavier est aveugle).
-  aios_guest_ssh "$1" 20 'grep -q force-renderer-accessibility /usr/share/applications/google-chrome.desktop || sudo sed -i "s#^Exec=/usr/bin/google-chrome-stable#Exec=env ACCESSIBILITY_ENABLED=1 /usr/bin/google-chrome-stable --force-renderer-accessibility --no-first-run --no-default-browser-check#" /usr/share/applications/google-chrome.desktop' \
+  aios_guest_ssh "$1" 20 'grep -q force-renderer-accessibility /usr/share/applications/google-chrome.desktop || sudo sed -i "s#^Exec=/usr/bin/google-chrome-stable#Exec=env ACCESSIBILITY_ENABLED=1 /usr/bin/google-chrome-stable --force-renderer-accessibility --no-first-run --no-default-browser-check --enable-features=SmoothScrolling#" /usr/share/applications/google-chrome.desktop' \
     || aios_warn "Chrome non configuré pour l'accessibilité."
 
   # 5. Raccourci Chrome sur le bureau (double-clic direct : bit exécutable).
@@ -172,7 +172,7 @@ aios_guest_ensure_desktop() {
 
   # 5b. Chrome : JAMAIS la page « Conditions d'utilisation » — sentinelle
   #     « First Run » + politique gérée, à chaque installation/restauration.
-  aios_guest_ssh "$1" 20 'sudo mkdir -p /etc/opt/chrome/policies/managed /home/aios/.config/google-chrome; printf %s eyJNZXRyaWNzUmVwb3J0aW5nRW5hYmxlZCI6ZmFsc2V9 | base64 -d | sudo tee /etc/opt/chrome/policies/managed/aios.json >/dev/null; sudo touch "/home/aios/.config/google-chrome/First Run"; sudo chown -R aios:aios /home/aios/.config/google-chrome' \
+  aios_guest_ssh "$1" 20 'sudo mkdir -p /etc/opt/chrome/policies/managed /home/aios/.config/google-chrome; printf %s eyJNZXRyaWNzUmVwb3J0aW5nRW5hYmxlZCI6ZmFsc2V9 | base64 -d | sudo tee /etc/opt/chrome/policies/managed/aios.json >/dev/null; sudo touch "/home/aios/.config/google-chrome/First Run"; python3 -c \"import json;p='/home/aios/.config/google-chrome/Local State';d=json.load(open(p)) if __import__('os').path.exists(p) else {};b=d.setdefault('browser',{});e=[x for x in b.get('enabled_labs_experiments',[]) if 'smooth-scrolling' not in x];e.append('smooth-scrolling@1');b['enabled_labs_experiments']=e;json.dump(d,open(p,'w'))\"; sudo chown -R aios:aios /home/aios/.config/google-chrome' \
     || aios_warn "Sentinelle Chrome non posée."
 
   # 6. Fond d'écran blanc, écrit comme fichier de canal xfconf (la session n'est

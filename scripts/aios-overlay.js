@@ -353,6 +353,73 @@
   }, true);
 
   var sdrag = null;
+
+  // ---- Mode « Diriger » (défaut) : on pose une ANCRE molette au dernier clic
+  // (exactement le clic-molette de Windows) ; l'écart du doigt éloigne la
+  // souris de l'ancre, et c'est l'APPLICATION elle-même qui anime un
+  // défilement continu et proportionnel — aucun « cran », aucune latence par
+  // événement : une seule image réseau par frame.
+  var anchorState = null, glideRAF = null, glideTarget = null;
+
+  function anchorPoint() {
+    var r = rfbObj(), c = canvasEl();
+    if (!r || !c) return null;
+    var b = c.getBoundingClientRect();
+    var cx = (lastCX == null ? b.left + b.width / 2 : lastCX);
+    var cy = (lastCY == null ? b.top + b.height / 2 : lastCY);
+    var conv = window.__aiosC2E || localC2E;
+    try { return conv(cx, cy, c); } catch (e) { return null; }
+  }
+  function anchorPress() {
+    var r = rfbObj(), pos = anchorPoint();
+    if (!r || !pos) return false;
+    try {
+      var bm = r._mouseButtonMask || 0;
+      r._handleMouseButton(pos.x, pos.y, bm | 2);    // molette enfoncée = ancre
+      anchorState = { x: pos.x, y: pos.y, bm: bm, cx: pos.x, cy: pos.y };
+      return true;
+    } catch (e) { return false; }
+  }
+  function anchorGlide(tx, ty) {
+    if (!anchorState) return;
+    glideTarget = { x: tx, y: ty };
+    if (glideRAF != null) return;
+    glideRAF = requestAnimationFrame(function step() {
+      glideRAF = null;
+      if (!anchorState || !glideTarget) return;
+      var a = anchorState;
+      a.cx += (glideTarget.x - a.cx) * 0.22;   // lissage « dirigé lentement »
+      a.cy += (glideTarget.y - a.cy) * 0.22;
+      var r = rfbObj();
+      if (r) {
+        try {
+          r._handleMouseButton(Math.round(a.cx), Math.round(a.cy), a.bm | 2);
+        } catch (e) {}
+      }
+      if (Math.abs(glideTarget.x - a.cx) > 0.6 || Math.abs(glideTarget.y - a.cy) > 0.6) {
+        glideRAF = requestAnimationFrame(step);
+      }
+    });
+  }
+  function anchorRelease() {
+    if (glideRAF != null) { cancelAnimationFrame(glideRAF); glideRAF = null; }
+    glideTarget = null;
+    if (!anchorState) return;
+    var r = rfbObj(), a = anchorState;
+    anchorState = null;
+    if (!r) return;
+    try {
+      r._handleMouseButton(a.x, a.y, a.bm | 2);  // retour à l'ancre
+      r._handleMouseButton(a.x, a.y, a.bm);      // relâchement de la molette
+    } catch (e) {}
+  }
+  // L'écart du doigt -> la distance à l'ancre, en courbe EXPONENTIELLE
+  // (très doux près du centre, rapide au bout de la glissière).
+  function offsetToPx(off, half) {
+    var ratio = Math.min(1, Math.abs(off) / (half || 1));
+    return (Math.exp(2.4 * ratio) - 1) / (Math.exp(2.4) - 1) * 260;
+  }
+
   function wheelAt(dir) {
     // EXACTEMENT « déplacer la souris vers un point + utiliser la molette » :
     // même conversion que noVNC (clientToElement), même appel interne
@@ -371,9 +438,8 @@
     if (r && pos && typeof r._handleMouseButton === 'function') {
       try {
         var bm = r._mouseButtonMask || 0;
-        r._handleMouseButton(pos.x, pos.y, bm);       // souris déplacée au point
         var m = dir < 0 ? 8 : 16;                     // 8 = molette haut, 16 = bas
-        r._handleMouseButton(pos.x, pos.y, bm | m);   // molette pressée
+        r._handleMouseButton(pos.x, pos.y, bm | m);   // molette pressée au point
         r._handleMouseButton(pos.x, pos.y, bm);       // molette relâchée
         return;
       } catch (e) {}
@@ -427,10 +493,12 @@
     e.stopPropagation();
     try { knob.setPointerCapture(e.pointerId); } catch (err) {}
     var r = track.getBoundingClientRect();
-    sdrag = { y0: e.clientY, off: 0, h: r.height, t: Date.now(), vel: 0 };
+    sdrag = { y0: e.clientY, off: 0, h: r.height, t: Date.now(), vel: 0,
+              mode: 'diriger' };
     knob.style.transition = 'none';
     track.style.opacity = '0.95';
     motionStop();
+    if (!anchorPress()) sdrag.mode = 'molette'; // sans accès direct : servo
   });
   knob.addEventListener('pointermove', function (e) {
     if (!sdrag) return;
@@ -444,22 +512,33 @@
     sdrag.t = now;
     sdrag.off = off;
     knob.style.top = (sdrag.h / 2 - 13 + off) + 'px';
+    if (sdrag.mode === 'diriger') {
+      // On « dirige » : l'écart éloigne la souris de l'ancre, au-dessus
+      // comme au-dessous ; maintenir = avancer en continu.
+      var mag = offsetToPx(off, sdrag.h / 2 - 13);
+      if (anchorState) {
+        anchorGlide(anchorState.x, anchorState.y + (off < 0 ? -mag : mag));
+      }
+      return;
+    }
     if (!off) { motionSet(0); return; }
     var ratio = Math.min(1, Math.abs(off) / (half || 1));
-    // Vitesse EXPONENTIELLE : très lent près du centre, très vite au bout.
-    var speed = 0.5 + 55 * (Math.exp(3 * ratio) - 1) / (Math.exp(3) - 1); // crans/s
+    // Vitesse EXPONENTIELLE, plafonnée : très lent près du centre.
+    var speed = 0.5 + 28 * (Math.exp(3 * ratio) - 1) / (Math.exp(3) - 1); // crans/s
     var dir = off < 0 ? -1 : 1; // vers le haut = défiler vers le haut (sens voulu)
-    motionSet(dir * speed * 0.016); // flux continu à 62 Hz
+    motionSet(dir * speed * 0.016); // flux continu
   });
   function endScroll() {
     if (!sdrag) return;
     var half = sdrag.h / 2 - 13;
     var v = sdrag.vel / (half || 1) * 55; // inertie dans le sens du geste (crans/s)
     v = Math.max(-60, Math.min(60, v));
+    var mode = sdrag.mode;
     sdrag = null;
     knob.style.transition = 'top .25s ease,background .2s';
     knob.style.top = 'calc(50% - 13px)';
     track.style.opacity = '.42';
+    if (mode === 'diriger') { anchorRelease(); return; }
     if (Math.abs(v) > 2.5) motionInertia(v);
     else motionStop();
   }
