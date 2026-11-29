@@ -837,17 +837,15 @@
   } catch (e) {}
 
   // =========================================================================
-  // AGENT IA (v2) — reconstruit de zéro : barre de message blanche intégrée,
-  // croix et avion gris foncés DANS la barre, page plein écran sans marge,
-  // messages en haut à droite, repli déformant vers la barre d'outils.
+  // AGENT IA (v2.1) — barre de message blanche intégrée, croix et avion gris
+  // foncés DANS la barre, page plein écran sans marge, messages en haut à
+  // droite, repli qui se TRANSFORME dans la barre d'outils.
   // =========================================================================
   var iaStyle = el('<style id="aios-ia-style"></style>');
   iaStyle.textContent = [
     '#aios-ia{position:fixed;inset:0;z-index:2300;display:none;pointer-events:none;transform-origin:50% 40%;',
     '  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}',
     '#aios-ia.ia-on{display:block}',
-    '#aios-ia.ia-out{transform:translateY(38vh) scale(.12) skewX(-8deg);opacity:0;',
-    '  transition:transform .52s cubic-bezier(.55,0,.85,.35),opacity .46s ease}',
     '#aios-ia .ia-sheet{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .22s ease}',
     '#aios-ia.ia-chat .ia-sheet{opacity:1}',
     '#aios-ia .ia-head{position:absolute;top:0;left:0;right:0;height:52px;',
@@ -867,17 +865,17 @@
     '  transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease}',
     '#aios-ia.ia-menuopen .ia-menu{transform:none;opacity:1;pointer-events:auto}',
     '#aios-ia .ia-msgs{position:absolute;left:0;right:0;top:52px;bottom:0;overflow-y:auto;',
-    '  padding:14px 16px 96px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;',
+    '  padding:14px 16px 110px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;',
     '  overscroll-behavior:contain}',
     '#aios-ia .ia-msg{max-width:78%;background:#f1f3f4;color:#3c4043;border-radius:7px;',
     '  padding:9px 13px;font-size:14px;line-height:1.38;word-break:break-word;white-space:pre-wrap;',
-    '  text-align:left;animation:ia-land .32s cubic-bezier(.2,.8,.2,1)}',
-    '@keyframes ia-land{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}',
+    '  text-align:left;transition:background-color .6s cubic-bezier(.2,.8,.2,1),color .18s ease}',
+    '#aios-ia .ia-msg.ia-msg-pre{color:transparent}',
     '#aios-ia .ia-fly{position:fixed;z-index:2310;font-size:14px;line-height:1.38;color:#3c4043;',
     '  white-space:pre-wrap;word-break:break-word;pointer-events:none;',
     '  transition:left .6s cubic-bezier(.2,.75,.25,1),top .6s cubic-bezier(.2,.75,.25,1),',
-    '  color .5s ease,opacity .5s ease,transform .6s cubic-bezier(.2,.75,.25,1)}',
-    '#aios-ia .ia-fly.ia-flygo{color:#9aa0a6;opacity:.6;transform:scale(.94)}',
+    '  color .45s ease,opacity .3s ease .3s,transform .6s cubic-bezier(.2,.75,.25,1)}',
+    '#aios-ia .ia-fly.ia-flygo{color:#9aa0a6;opacity:0;transform:scale(.96)}',
     '#aios-ia .ia-x{position:fixed;width:32px;height:32px;min-width:0;min-height:0;border:0;padding:0;background:transparent;',
     '  display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;',
     '  opacity:0;transform:scale(.7);transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1)}',
@@ -885,11 +883,11 @@
     '#aios-ia .ia-bar{position:fixed;background:#fff;border:1px solid rgba(0,0,0,.13);border-radius:18px;',
     '  box-shadow:0 8px 26px rgba(0,0,0,.22);box-sizing:border-box;touch-action:none;',
     '  pointer-events:auto;cursor:grab}',
-    '#aios-ia .ia-tx{position:absolute;top:7px;bottom:7px;left:42px;right:48px;border:0;outline:0;',
-    '  resize:none;background:transparent;color:#202124;font-size:14.5px;line-height:1.42;',
-    '  padding:2px 0;margin:0;font-family:inherit;touch-action:auto;overscroll-behavior:contain}',
+    '#aios-ia .ia-tx{position:absolute;top:10px;bottom:10px;left:44px;right:50px;border:0;outline:0;',
+    '  resize:none;background:transparent;color:#202124;font-size:15px;line-height:1.45;',
+    '  padding:0;margin:0;font-family:inherit;touch-action:auto;overscroll-behavior:contain}',
     '#aios-ia .ia-tx::placeholder{color:#9aa0a6}',
-    '#aios-ia .ia-send{position:absolute;right:5px;bottom:2px;width:32px;height:32px;min-width:0;min-height:0;border:0;padding:0;',
+    '#aios-ia .ia-send{position:absolute;right:6px;bottom:3px;width:32px;height:32px;min-width:0;min-height:0;border:0;padding:0;',
     '  background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#aios-ia .ia-send svg{opacity:0;transform:rotate(-110deg) scale(.5);',
     '  transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s ease}',
@@ -897,6 +895,10 @@
     '#aios-ia .ia-bar.ia-shake{animation:ia-shake .38s cubic-bezier(.36,.07,.19,.97)}',
     '@keyframes ia-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}',
     '  30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}',
+    // repli : la page se aspire vers la barre d'outils
+    '#aios-ia.ia-folding .ia-sheet,#aios-ia.ia-folding .ia-msgs,#aios-ia.ia-folding .ia-head{',
+    '  transform:scale(.42);opacity:0;',
+    '  transition:transform .52s cubic-bezier(.55,0,.85,.35),opacity .34s ease}',
   ].join('\n');
   document.head.appendChild(iaStyle);
 
@@ -951,8 +953,10 @@
   }
 
   // ---- États : closed | composer | chat | closing ----
-  var iaState = 'closed', iaBase = 34, iaDrag = null, iaMenuOpen = false, iaOrg = null;
+  var iaState = 'closed', iaBase = 50, iaDrag = null, iaMenuOpen = false, iaOrg = null;
   var EASE = 'cubic-bezier(.22,1,.36,1)';
+  var TOOL_BG = 'rgba(0,0,0,.72)', TOOL_BD = 'rgba(255,255,255,.55)',
+      TOOL_SH = '0 3px 10px rgba(0,0,0,.55)', TOOL_R = '9px';
 
   function iaSafeB() {
     try {
@@ -999,28 +1003,37 @@
     iaState = 'composer';
     buzz(11);
     var br = bar.getBoundingClientRect();
-    iaBase = Math.max(32, Math.round(br.height));
     iaOrg = { x: br.left, y: br.top };
     iaRoot.className = 'ia-on ia-xon';
     iaMsgs.innerHTML = '';
     iaTx.value = '';
-    // le composer se pose exactement sur la barre (départ du morphing)
+    // le composer se pose exactement sur la barre, dans sa robe sombre
     iaBar.style.transition = 'none';
     iaBar.style.left = br.left + 'px';
     iaBar.style.top = br.top + 'px';
     iaBar.style.width = br.width + 'px';
-    iaBar.style.height = iaBase + 'px';
-    placeX(br.left + 6, br.top + (iaBase - 32) / 2, false);
+    iaBar.style.height = br.height + 'px';
+    iaBar.style.background = TOOL_BG;
+    iaBar.style.borderColor = TOOL_BD;
+    iaBar.style.boxShadow = TOOL_SH;
+    iaBar.style.borderRadius = TOOL_R;
+    placeX(br.left + 6, br.top + 2, false);
     barButtonsOut();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         var w = Math.min(Math.round(window.innerWidth * 0.9), 470);
         var left = Math.max(8, Math.round((window.innerWidth - w) / 2));
         iaBar.style.transition = 'left .5s ' + EASE + ',top .5s ' + EASE + ',width .5s ' + EASE +
-          ',height .32s ' + EASE + ',border-radius .45s ' + EASE + ',box-shadow .45s ease';
+          ',height .42s ' + EASE + ',border-radius .45s ' + EASE +
+          ',background-color .45s ease,border-color .45s ease,box-shadow .45s ease';
         iaBar.style.left = left + 'px';
         iaBar.style.width = w + 'px';
-        // la croix glisse en haut à gauche de la barre, l'avion s'installe à droite
+        iaBar.style.height = iaBase + 'px';
+        iaBar.style.background = '#fff';
+        iaBar.style.borderColor = 'rgba(0,0,0,.13)';
+        iaBar.style.boxShadow = '0 8px 26px rgba(0,0,0,.22)';
+        iaBar.style.borderRadius = '18px';
+        iaTx.style.height = (iaBase - 20) + 'px';
         placeX(left + 6, br.top + 2, true);
         bar.style.transition = 'opacity .32s ease';
         bar.style.opacity = '0';
@@ -1036,15 +1049,19 @@
     }, 460);
   }
 
+  // ---- Hauteur : pousse jusqu'à 4× puis la zone de texte défile ----
   function iaAutoGrow() {
     var base = iaBase, maxH = base * 4;
     var chat = (iaState === 'chat');
     var prevBottom = iaBar.getBoundingClientRect().bottom;
-    iaTx.style.height = 'auto';
-    var need = Math.min(maxH, Math.max(base, iaTx.scrollHeight + 16));
+    iaTx.style.height = '1px';
+    var sh = iaTx.scrollHeight;
+    var need = Math.max(base, Math.min(maxH, sh + 22));
     iaBar.style.height = need + 'px';
-    iaTx.style.height = '100%';
-    iaTx.style.overflowY = (iaTx.scrollHeight + 16 > maxH) ? 'auto' : 'hidden';
+    iaTx.style.height = (need - 20) + 'px';
+    var scrolling = (sh + 22 > maxH);
+    iaTx.style.overflowY = scrolling ? 'auto' : 'hidden';
+    if (scrolling) iaTx.scrollTop = iaTx.scrollHeight;
     if (chat) iaBar.style.top = (prevBottom - need) + 'px';
   }
 
@@ -1078,8 +1095,7 @@
     });
     setTimeout(function () {
       if (fly.parentNode) fly.parentNode.removeChild(fly);
-      if (targetEl) targetEl.style.visibility = '';
-    }, 615);
+    }, 640);
   }
 
   function enterChat() {
@@ -1093,8 +1109,9 @@
     iaBar.style.width = (window.innerWidth - 24) + 'px';
     iaBar.style.top = (window.innerHeight - sb - h - 12) + 'px';
     iaBar.style.height = h + 'px';
+    iaTx.style.height = (h - 20) + 'px';
     // la croix file en haut à droite de l'écran
-    placeX(window.innerWidth - 46, 10 + (sb ? 0 : 0), true);
+    placeX(window.innerWidth - 46, 10, true);
   }
 
   function iaSendMsg() {
@@ -1109,17 +1126,20 @@
     buzz(13);
     var first = (iaState === 'composer');
     iaTx.value = '';
-    iaTx.style.height = '100%';
-    if (first) {
-      enterChat();
-      iaBar.style.height = iaBase + 'px';
-    } else {
-      iaAutoGrow();
-    }
-    // le message se pose en haut à droite ; le texte s'envole en grisé vers lui
+    if (first) enterChat();
+    iaAutoGrow();
+    // la bulle s'installe en haut à droite : son gris FOND progressivement
+    // pendant que le texte s'envole vers elle (et se grise en chemin)
     var m = appendMsg(txt);
-    m.style.visibility = 'hidden';
+    m.classList.add('ia-msg-pre');
+    m.style.backgroundColor = 'transparent';
     flyText(txt, m);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        m.style.backgroundColor = '#f1f3f4';
+      });
+    });
+    setTimeout(function () { m.classList.remove('ia-msg-pre'); }, 560);
   }
 
   function closeIA() {
@@ -1128,28 +1148,51 @@
     buzz(11);
     iaMenuClose();
     try { iaTx.blur(); } catch (e) {}
-    // toute la page part vers le bas, se réduit et se déforme pour reformer la barre
-    var org = iaOrg || { x: window.innerWidth - 40, y: window.innerHeight * 0.38 };
-    iaRoot.style.transformOrigin = (org.x + 40) + 'px ' + (org.y + 12) + 'px';
-    iaRoot.classList.add('ia-out');
+    var br = bar.getBoundingClientRect();
+    var orgX = br.left + br.width / 2, orgY = br.top + br.height / 2;
+    iaRoot.classList.remove('ia-chat', 'ia-xon');
+    // la page entière s'aspire vers la barre d'outils
+    [iaSheet, iaMsgs, iaHead, iaMenu].forEach(function (n) {
+      n.style.transformOrigin = orgX + 'px ' + orgY + 'px';
+    });
+    iaRoot.classList.add('ia-folding');
+    // le composer se TRANSFORME en la barre d'outils : même place, même taille,
+    // même robe sombre — les icônes reviennent par-dessus
+    iaTx.style.transition = 'opacity .18s ease';
+    iaSend.style.transition = 'opacity .18s ease';
+    iaTx.style.opacity = '0';
+    iaSend.style.opacity = '0';
+    iaBar.style.transition = 'left .52s ' + EASE + ',top .52s ' + EASE + ',width .52s ' + EASE +
+      ',height .52s ' + EASE + ',border-radius .52s ' + EASE +
+      ',background-color .5s ease,border-color .5s ease,box-shadow .5s ease';
+    iaBar.style.left = br.left + 'px';
+    iaBar.style.top = br.top + 'px';
+    iaBar.style.width = br.width + 'px';
+    iaBar.style.height = br.height + 'px';
+    iaBar.style.borderRadius = TOOL_R;
+    iaBar.style.background = TOOL_BG;
+    iaBar.style.borderColor = TOOL_BD;
+    iaBar.style.boxShadow = TOOL_SH;
     bar.style.visibility = '';
     bar.style.opacity = '0';
     barButtonsIn();
     requestAnimationFrame(function () {
-      bar.style.transition = 'opacity .4s ease .1s';
+      bar.style.transition = 'opacity .26s ease .2s';
       bar.style.opacity = '1';
     });
     setTimeout(function () {
       bar.style.transition = '';
       bar.style.opacity = '';
       iaRoot.className = '';
+      [iaSheet, iaMsgs, iaHead, iaMenu].forEach(function (n) { n.removeAttribute('style'); });
       iaBar.removeAttribute('style');
       iaX.removeAttribute('style');
-      iaRoot.style.transformOrigin = '';
+      iaTx.removeAttribute('style');
+      iaSend.removeAttribute('style');
       iaMsgs.innerHTML = '';
       iaTx.value = '';
       iaState = 'closed';
-    }, 580);
+    }, 600);
   }
 
   // ---- Menu hamburger : boulette <-> croix, menu vide ----
@@ -1262,47 +1305,25 @@
   }
   if (/[?&]iacheck=1/.test(location.search)) setTimeout(iaSelfTest, 2500);
   (function () {
-    if (!/[?&]iashoot=6/.test(location.search)) return;
-    setTimeout(function () {
-      var r = bar.getBoundingClientRect();
-      var ix = iaX.getBoundingClientRect();
-      var pre = document.createElement('pre'); pre.id = 'probe'; pre.textContent = 'G|bar:' + Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + ',' + Math.round(r.height) +
-        '|vw:' + window.innerWidth + 'x' + window.innerHeight +
-        '|iaX:' + Math.round(ix.left) + ',' + Math.round(ix.top) + ',' + Math.round(ix.width) + 'x' + Math.round(ix.height) +
-        '|cls:' + iaRoot.className + '|st:' + iaState + (function () {
-          var out = '', n = document.querySelector('button[data-id="ia"]');
-          for (var i = 0; n && i < 5; i++) {
-            var r = n.getBoundingClientRect();
-            out += '>>' + n.tagName + '.' + (n.className || '-') + '@' + Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + 'x' + Math.round(r.height);
-            n = n.parentElement;
-          }
-          var q = iaX.getBoundingClientRect(), g = iaX.firstElementChild;
-          if (g) { var gr = g.getBoundingClientRect(); out += '||svg:' + Math.round(gr.left) + ',' + Math.round(gr.top) + ',' + Math.round(gr.width) + 'x' + Math.round(gr.height); }
-          var cs = getComputedStyle(iaX);
-          out += '||x:' + Math.round(q.left) + ',' + Math.round(q.top) + ',' + Math.round(q.width) + 'x' + Math.round(q.height) + ',w=' + iaX.style.width + ',cw=' + cs.width + ',mw=' + cs.minWidth + ',xw=' + cs.maxWidth + ',tf=' + cs.transform + ',bs=' + cs.boxSizing;
-          try {
-            Array.prototype.forEach.call(document.styleSheets, function (sh) {
-              var rules; try { rules = sh.cssRules; } catch (e) { return; }
-              Array.prototype.forEach.call(rules || [], function (rl) {
-                if (rl.selectorText && rl.selectorText.indexOf('ia-x') >= 0) out += '||RULE:' + rl.cssText.slice(0, 90);
-              });
-            });
-          } catch (e) {}
-          var br2 = iaBar.getBoundingClientRect();
-          out += '||composer:' + Math.round(br2.left) + ',' + Math.round(br2.top) + ',' + Math.round(br2.width) + 'x' + Math.round(br2.height);
-          return out;
-        })();
-      document.body.appendChild(pre);
-    }, 1800);
-  })();
-  (function () {
     var m = /[?&]iashoot=(\d)/.exec(location.search);
     if (!m) return;
     var mode = m[1];
+    var LONG = 'the deepest background trees. Ultra-detailed textures, nothing is smooth. ' +
+      'Macro-level details on bark, leaves, soil, and fur. 4k resolution, sharply focused ' +
+      'edges everywhere, natural sunlight filtering through canopy. --ar 16:9 --style raw';
+    if (mode === '8' || mode === '9') {
+      // timeline lente : captures en temps réel des états intermédiaires
+      setTimeout(function () { openIA(); }, 3000);
+      setTimeout(function () { iaTx.value = 'Un message qui part vers le haut à droite.'; iaAutoGrow(); }, 4200);
+      setTimeout(function () { iaSendMsg(); }, 6000);
+      if (mode === '9') setTimeout(closeIA, 7200);
+      return;
+    }
     setTimeout(function () {
       openIA();
-      if (mode === '1') return; // composer seul
+      if (mode === '1' || mode === '6') return; // composer vide / sonde
       setTimeout(function () {
+        if (mode === '7') { iaTx.value = LONG + ' ' + LONG; iaAutoGrow(); return; } // texte très long
         iaTx.value = 'Peux-tu résumer cette page en trois points ?';
         iaAutoGrow();
         if (mode === '4') return; // composer rempli
@@ -1310,14 +1331,11 @@
           iaSendMsg();
           if (mode === '2') return; // page agent
           setTimeout(function () {
-            iaSendMsg2();
-            function iaSendMsg2() {
-              iaTx.value = 'Un autre message plus long pour voir comment la bulle se positionne en haut à droite de la zone de messages.';
-              iaAutoGrow();
-              iaSendMsg();
-            }
-            if (mode === '3') return; // page agent, 2 messages
-            setTimeout(function () { closeIA(); }, 1200); // 5 = repli
+            iaTx.value = 'Un autre message plus long pour voir comment la bulle se positionne en haut à droite de la zone de messages.';
+            iaAutoGrow();
+            iaSendMsg();
+            if (mode === '3') return;
+            setTimeout(function () { closeIA(); }, 1200); // 5 = repli complet
           }, 900);
         }, 800);
       }, 700);
