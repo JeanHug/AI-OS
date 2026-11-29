@@ -852,32 +852,35 @@
     '  display:flex;align-items:center;opacity:0;transform:translateY(-12px);',
     '  transition:opacity .34s ease .1s,transform .34s cubic-bezier(.22,1,.36,1) .1s}',
     '#aios-ia.ia-chat .ia-head{opacity:1;transform:none}',
-    '#aios-ia .ia-burger{width:44px;height:44px;min-width:0;min-height:0;margin-left:6px;border:0;background:transparent;pointer-events:auto;',
+    '#aios-ia .ia-burger{width:44px;height:44px;min-width:0;min-height:0;margin-left:6px;border:0;background:transparent;pointer-events:auto;z-index:4;',
     '  display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}',
-    '#aios-ia .ia-burger svg{position:absolute;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .22s ease}',
-    '#aios-ia .ia-burger .ia-bx{opacity:0;transform:rotate(-90deg) scale(.6)}',
-    '#aios-ia.ia-menuopen .ia-burger .ia-bb{opacity:0;transform:rotate(90deg) scale(.6)}',
-    '#aios-ia.ia-menuopen .ia-burger .ia-bx{opacity:1;transform:none}',
+    '#aios-ia .ia-bl{position:absolute;width:22px;height:2.2px;border-radius:2px;background:#444;',
+    '  transition:transform .36s cubic-bezier(.22,1,.36,1),opacity .18s ease}',
+    '#aios-ia .ia-l1{transform:translateY(-7px)}',
+    '#aios-ia .ia-l3{transform:translateY(7px)}',
+    '#aios-ia.ia-menuopen .ia-l1{transform:translateY(0) rotate(45deg)}',
+    '#aios-ia.ia-menuopen .ia-l2{opacity:0;transform:scaleX(.25)}',
+    '#aios-ia.ia-menuopen .ia-l3{transform:translateY(0) rotate(-45deg)}',
     '#aios-ia .ia-title{font-size:17px;font-weight:600;color:#202124;letter-spacing:.2px;margin-left:2px}',
     '#aios-ia .ia-scrim{position:absolute;inset:0;background:rgba(0,0,0,.34);opacity:0;pointer-events:none;z-index:2;transition:opacity .3s ease}',
     '#aios-ia.ia-menuopen .ia-scrim{opacity:1}',
-    '#aios-ia .ia-menu{z-index:3;position:absolute;left:12px;top:58px;width:212px;height:150px;background:#fff;',
-    '  border:1px solid #e0e0e0;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);',
-    '  transform:scale(.88);opacity:0;transform-origin:top left;pointer-events:none;',
-    '  transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease}',
+    '#aios-ia .ia-menu{z-index:3;position:absolute;left:0;top:0;bottom:0;width:270px;background:#fff;',
+    '  border-right:1px solid #e0e0e0;box-shadow:8px 0 28px rgba(0,0,0,.16);',
+    '  transform:translateX(-102%);opacity:0;pointer-events:none;',
+    '  transition:transform .34s cubic-bezier(.22,1,.36,1),opacity .26s ease}',
     '#aios-ia.ia-menuopen .ia-menu{transform:none;opacity:1;pointer-events:auto}',
     '#aios-ia .ia-msgs{position:absolute;left:0;right:0;top:52px;bottom:0;overflow-y:auto;',
     '  padding:14px 16px 110px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;',
     '  overscroll-behavior:contain}',
     '#aios-ia .ia-msg{max-width:78%;background:#f1f3f4;color:#3c4043;border-radius:7px;',
     '  padding:9px 13px;font-size:14px;line-height:1.38;word-break:break-word;white-space:pre-wrap;',
-    '  text-align:left;transition:background-color .6s cubic-bezier(.2,.8,.2,1),color .18s ease}',
+    '  text-align:left;transition:background-color .6s cubic-bezier(.2,.8,.2,1)}',
     '#aios-ia .ia-msg.ia-msg-pre{color:transparent}',
     '#aios-ia .ia-fly{position:fixed;z-index:2310;font-size:14px;line-height:1.38;color:#3c4043;',
     '  white-space:pre-wrap;word-break:break-word;pointer-events:none;',
     '  transition:left .6s cubic-bezier(.2,.75,.25,1),top .6s cubic-bezier(.2,.75,.25,1),',
-    '  color .45s ease,opacity .3s ease .3s,transform .6s cubic-bezier(.2,.75,.25,1)}',
-    '#aios-ia .ia-fly.ia-flygo{color:#9aa0a6;opacity:0;transform:scale(.96)}',
+    '  width .6s cubic-bezier(.2,.75,.25,1),color .45s ease}',
+    '#aios-ia .ia-fly.ia-flygo{color:#9aa0a6}',
     '#aios-ia .ia-x{position:fixed;width:32px;height:32px;min-width:0;min-height:0;border:0;padding:0;background:transparent;',
     '  display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;',
     '  opacity:0;transform:scale(.7);transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1)}',
@@ -910,10 +913,7 @@
   var iaHead = el('<div class="ia-head"></div>');
   var iaBurger = el('<button class="ia-burger" aria-label="Menu"></button>');
   iaBurger.innerHTML =
-    '<svg class="ia-bb" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#444"' +
-    ' stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
-    '<svg class="ia-bx" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#444"' +
-    ' stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    '<span class="ia-bl ia-l1"></span><span class="ia-bl ia-l2"></span><span class="ia-bl ia-l3"></span>';
   var iaTitle = el('<div class="ia-title">Agent IA</div>');
   iaHead.appendChild(iaBurger);
   iaHead.appendChild(iaTitle);
@@ -1016,7 +1016,7 @@
     buzz(11);
     var br = bar.getBoundingClientRect();
     iaOrg = { x: br.left, y: br.top };
-    iaRoot.className = 'ia-on ia-xon';
+    iaRoot.className = 'ia-on';
     iaMsgs.innerHTML = '';
     iaTx.value = '';
     // le composer se pose exactement sur la barre, dans sa robe sombre
@@ -1025,11 +1025,7 @@
     iaBar.style.top = br.top + 'px';
     iaBar.style.width = br.width + 'px';
     iaBar.style.height = br.height + 'px';
-    iaBar.style.background = TOOL_BG;
-    iaBar.style.borderColor = TOOL_BD;
-    iaBar.style.boxShadow = TOOL_SH;
     iaBar.style.borderRadius = TOOL_R;
-    placeX(br.left + 6, br.top + 2, false);
     barButtonsOut();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -1041,12 +1037,9 @@
         iaBar.style.left = left + 'px';
         iaBar.style.width = w + 'px';
         iaBar.style.height = iaBase + 'px';
-        iaBar.style.background = '#fff';
-        iaBar.style.borderColor = 'rgba(0,0,0,.13)';
-        iaBar.style.boxShadow = '0 8px 26px rgba(0,0,0,.22)';
         iaBar.style.borderRadius = '18px';
         iaTx.style.height = (iaBase - 20) + 'px';
-        placeX(left + 6, br.top + 9, true); // écart de bord = centré à 50px
+        placeX(left + 6, br.top + 9, false); // ancrée directement à sa place
         bar.style.transition = 'opacity .32s ease';
         bar.style.opacity = '0';
         setTimeout(function () {
@@ -1056,6 +1049,9 @@
         }, 380);
       });
     });
+    setTimeout(function () {
+      iaRoot.classList.add('ia-xon'); // croix + avion arrivent une fois la barre posée
+    }, 380);
     setTimeout(function () {
       try { iaTx.focus({ preventScroll: true }); } catch (e) {}
     }, 460);
@@ -1088,6 +1084,7 @@
 
   function flyText(txt, targetEl) {
     var r = iaTx.getBoundingClientRect();
+    var t = targetEl.getBoundingClientRect();
     var fly = document.createElement('div');
     fly.className = 'ia-fly';
     fly.textContent = txt;
@@ -1098,16 +1095,17 @@
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         fly.classList.add('ia-flygo');
-        if (targetEl) {
-          var t = targetEl.getBoundingClientRect();
-          fly.style.left = t.left + 'px';
-          fly.style.top = t.top + 'px';
-        }
+        // le texte se resserre vers la zone de contenu exacte de la bulle
+        fly.style.left = (t.left + 14) + 'px';
+        fly.style.top = (t.top + 10) + 'px';
+        fly.style.width = Math.max(40, t.width - 28) + 'px';
       });
     });
     setTimeout(function () {
+      // échange instantané, même frame : aucun clignotement
       if (fly.parentNode) fly.parentNode.removeChild(fly);
-    }, 640);
+      targetEl.classList.remove('ia-msg-pre');
+    }, 615);
   }
 
   function enterChat() {
@@ -1157,10 +1155,9 @@
     flyText(txt, m);
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        m.style.backgroundColor = '#f1f3f4';
+        m.style.backgroundColor = '#f1f3f4'; // le gris fond pendant le vol
       });
     });
-    setTimeout(function () { m.classList.remove('ia-msg-pre'); }, 560);
   }
 
   function closeIA() {
