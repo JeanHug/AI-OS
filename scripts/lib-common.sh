@@ -170,6 +170,11 @@ aios_guest_ensure_desktop() {
   aios_guest_ssh "$1" 20 'command -v google-chrome-stable >/dev/null 2>&1 && { d=$(xdg-user-dir DESKTOP 2>/dev/null || echo /home/aios/Desktop); mkdir -p "$d"; cp /usr/share/applications/google-chrome.desktop "$d/" && chmod +x "$d/google-chrome.desktop"; }' \
     || aios_warn "Raccourci bureau Chrome non posé."
 
+  # 4b. Chrome : purge de la session restaurable — un checkpoint peut contenir
+  #     des milliers de fenêtres « à rouvrir » et chaque relance les multiplie.
+  aios_guest_ssh "$1" 30 'pkill -9 -f google-chrome 2>/dev/null; rm -rf /home/aios/.config/google-chrome/Default/Sessions; rm -f "/home/aios/.config/google-chrome/Last Session" "/home/aios/.config/google-chrome/Last Tabs" "/home/aios/.config/google-chrome/Default/Current Session" "/home/aios/.config/google-chrome/Default/Current Tabs"; printf %s aW1wb3J0IGpzb24sIG9zCnAgPSAiL2hvbWUvYWlvcy8uY29uZmlnL2dvb2dsZS1jaHJvbWUvRGVmYXVsdC9QcmVmZXJlbmNlcyIKaWYgb3MucGF0aC5leGlzdHMocCk6CiAgICB0cnk6CiAgICAgICAgZCA9IGpzb24ubG9hZChvcGVuKHApKQogICAgICAgIHByID0gZC5zZXRkZWZhdWx0KCJwcm9maWxlIiwge30pCiAgICAgICAgcHJbImV4aXRfdHlwZSJdID0gIk5vcm1hbCIKICAgICAgICBwclsiZXhpdGVkX2NsZWFubHkiXSA9IFRydWUKICAgICAgICBqc29uLmR1bXAoZCwgb3BlbihwLCAidyIpKQogICAgZXhjZXB0IEV4Y2VwdGlvbjoKICAgICAgICBwYXNzCg== | base64 -d | python3; true' \\
+    || true
+
   # 5b. Chrome : JAMAIS la page « Conditions d'utilisation » — sentinelle
   #     « First Run » + politique gérée, à chaque installation/restauration.
   aios_guest_ssh "$1" 20 'sudo mkdir -p /etc/opt/chrome/policies/managed /home/aios/.config/google-chrome; printf %s eyJNZXRyaWNzUmVwb3J0aW5nRW5hYmxlZCI6ZmFsc2V9 | base64 -d | sudo tee /etc/opt/chrome/policies/managed/aios.json >/dev/null; sudo touch "/home/aios/.config/google-chrome/First Run"; python3 -c \"import json;p='/home/aios/.config/google-chrome/Local State';d=json.load(open(p)) if __import__('os').path.exists(p) else {};b=d.setdefault('browser',{});e=[x for x in b.get('enabled_labs_experiments',[]) if 'smooth-scrolling' not in x];e.append('smooth-scrolling@1');b['enabled_labs_experiments']=e;json.dump(d,open(p,'w'))\"; sudo chown -R aios:aios /home/aios/.config/google-chrome' \
