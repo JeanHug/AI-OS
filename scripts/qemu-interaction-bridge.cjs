@@ -381,12 +381,17 @@ const server = http.createServer(async (req, res) => {
         const tok = qs.get('s') || qs.get('tok') || '';
         const enc = encodeURIComponent(tok);
         const mobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(req.headers['user-agent'] || '');
+        const back = qs.get('back') === '1' ? '&back=1' : '';
         const target = mobileUA
-          ? '/mobile.html?s=' + enc + '&v=' + Date.now()
-          : '/vnc.html?autoconnect=true&resize=scale&path=websockify&s=' + enc + '&v=' + Date.now();
+          ? '/mobile.html?s=' + enc + back + '&v=' + Date.now()
+          : '/vnc.html?autoconnect=true&resize=scale&path=websockify&s=' + enc + back + '&v=' + Date.now();
         res.writeHead(302, { Location: target, 'Set-Cookie': grantCookie(req) });
         return res.end();
       }
+      // Auto-réparation : toute page accédée avec ?s= repose le cookie
+      // d'autorisation, même si le passage par '/' a été sauté.
+      const gc = grantCookie(req);
+      if (gc.indexOf('Max-Age=0') < 0) res.setHeader('Set-Cookie', gc);
       return proxyDesktopHttp(req, res);
     }
 

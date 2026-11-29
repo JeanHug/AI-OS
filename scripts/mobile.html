@@ -7,26 +7,35 @@
   // Parcours court : le jeton de bureau (?s=) est conservé, le cookie
   // d'autorisation est posé par une VRAIE navigation vers '/', puis noVNC
   // s'ouvre avec le jeton dans l'URL et un horodatage unique — la page ne
-  // vient JAMAIS du cache du navigateur.
+  // vient JAMAIS du cache du navigateur. Le marqueur d'URL back=1 casse la
+  // boucle sans dépendre de sessionStorage ; le drapeau par jeton reste un
+  // repli pour les ponts qui ne reportent pas encore les paramètres.
   try {
-    var s = new URLSearchParams(location.search).get('s') || '';
-    if (s) {
+    var q = new URLSearchParams(location.search);
+    var s = q.get('s') || '';
+    if (!s) {
+      location.replace('/');
+    } else {
       var m = s.match(/^(\d+)\./);
       var exp = m ? Number(m[1]) : Math.floor(Date.now() / 1000) + 14400;
       localStorage.setItem('aios.sig', JSON.stringify({ v: s, exp: exp }));
       document.cookie = 'aios_t=' + encodeURIComponent(s) + '; Path=/; Max-Age=43200; SameSite=Lax';
       window.name = 'aios:' + s;
-      var hop = Number(sessionStorage.getItem('aios.hop') || 0);
-      if (!hop || Date.now() - hop > 60000) {
-        sessionStorage.setItem('aios.hop', String(Date.now()));
-        location.replace('/?s=' + encodeURIComponent(s) + '&v=' + Date.now());
+      var vnc = '/vnc.html?s=' + encodeURIComponent(s) + '&v=' + Date.now() +
+        '&autoconnect=true&resize=scale&path=websockify';
+      if (q.get('back') === '1') {
+        location.replace(vnc);
       } else {
-        sessionStorage.removeItem('aios.hop');
-        location.replace('/vnc.html?s=' + encodeURIComponent(s) + '&v=' + Date.now() +
-          '&autoconnect=true&resize=scale&path=websockify');
+        var key = 'aios.hop.' + s.slice(0, 24);
+        var hop = Number(sessionStorage.getItem(key) || 0);
+        if (!hop || Date.now() - hop > 20000) {
+          sessionStorage.setItem(key, String(Date.now()));
+          location.replace('/?s=' + encodeURIComponent(s) + '&back=1&v=' + Date.now());
+        } else {
+          sessionStorage.removeItem(key);
+          location.replace(vnc);
+        }
       }
-    } else {
-      location.replace('/');
     }
   } catch (e) {
     location.replace('/' + location.search);
