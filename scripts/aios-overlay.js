@@ -852,14 +852,16 @@
     '  display:flex;align-items:center;opacity:0;transform:translateY(-12px);',
     '  transition:opacity .34s ease .1s,transform .34s cubic-bezier(.22,1,.36,1) .1s}',
     '#aios-ia.ia-chat .ia-head{opacity:1;transform:none}',
-    '#aios-ia .ia-burger{width:44px;height:44px;min-width:0;min-height:0;margin-left:6px;border:0;background:transparent;',
+    '#aios-ia .ia-burger{width:44px;height:44px;min-width:0;min-height:0;margin-left:6px;border:0;background:transparent;pointer-events:auto;',
     '  display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}',
     '#aios-ia .ia-burger svg{position:absolute;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .22s ease}',
     '#aios-ia .ia-burger .ia-bx{opacity:0;transform:rotate(-90deg) scale(.6)}',
     '#aios-ia.ia-menuopen .ia-burger .ia-bb{opacity:0;transform:rotate(90deg) scale(.6)}',
     '#aios-ia.ia-menuopen .ia-burger .ia-bx{opacity:1;transform:none}',
     '#aios-ia .ia-title{font-size:17px;font-weight:600;color:#202124;letter-spacing:.2px;margin-left:2px}',
-    '#aios-ia .ia-menu{position:absolute;left:12px;top:58px;width:212px;height:150px;background:#fff;',
+    '#aios-ia .ia-scrim{position:absolute;inset:0;background:rgba(0,0,0,.34);opacity:0;pointer-events:none;z-index:2;transition:opacity .3s ease}',
+    '#aios-ia.ia-menuopen .ia-scrim{opacity:1}',
+    '#aios-ia .ia-menu{z-index:3;position:absolute;left:12px;top:58px;width:212px;height:150px;background:#fff;',
     '  border:1px solid #e0e0e0;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);',
     '  transform:scale(.88);opacity:0;transform-origin:top left;pointer-events:none;',
     '  transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease}',
@@ -887,7 +889,7 @@
     '  resize:none;background:transparent;color:#202124;font-size:15px;line-height:1.45;',
     '  padding:0;margin:0;font-family:inherit;touch-action:auto;overscroll-behavior:contain}',
     '#aios-ia .ia-tx::placeholder{color:#9aa0a6}',
-    '#aios-ia .ia-send{position:absolute;right:6px;bottom:3px;width:32px;height:32px;min-width:0;min-height:0;border:0;padding:0;',
+    '#aios-ia .ia-send{position:absolute;right:6px;bottom:9px;width:32px;height:32px;min-width:0;min-height:0;border:0;padding:0;',
     '  background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '#aios-ia .ia-send svg{opacity:0;transform:rotate(-110deg) scale(.5);',
     '  transition:transform .4s cubic-bezier(.22,1,.36,1),opacity .3s ease}',
@@ -916,6 +918,7 @@
   iaHead.appendChild(iaBurger);
   iaHead.appendChild(iaTitle);
   var iaMenu = el('<div class="ia-menu"></div>'); // totalement vide pour l'instant
+  var iaScrim = el('<div class="ia-scrim"></div>'); // grise le reste quand le menu est ouvert
   var iaMsgs = el('<div class="ia-msgs"></div>');
   var iaX = el('<button class="ia-x" aria-label="Fermer"></button>');
   iaX.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#5f6368"' +
@@ -929,6 +932,7 @@
   iaBar.appendChild(iaSend);
   iaRoot.appendChild(iaSheet);
   iaRoot.appendChild(iaHead);
+  iaRoot.appendChild(iaScrim);
   iaRoot.appendChild(iaMenu);
   iaRoot.appendChild(iaMsgs);
   iaRoot.appendChild(iaBar);
@@ -957,6 +961,14 @@
   var EASE = 'cubic-bezier(.22,1,.36,1)';
   var TOOL_BG = 'rgba(0,0,0,.72)', TOOL_BD = 'rgba(255,255,255,.55)',
       TOOL_SH = '0 3px 10px rgba(0,0,0,.55)', TOOL_R = '9px';
+
+  function iaBottomY(h) {
+    var vv = window.visualViewport;
+    if (vv && vv.height < window.innerHeight - 80) {
+      return Math.round(vv.offsetTop + vv.height - h - 12);
+    }
+    return Math.round(window.innerHeight - iaSafeB() - h - 12);
+  }
 
   function iaSafeB() {
     try {
@@ -1034,7 +1046,7 @@
         iaBar.style.boxShadow = '0 8px 26px rgba(0,0,0,.22)';
         iaBar.style.borderRadius = '18px';
         iaTx.style.height = (iaBase - 20) + 'px';
-        placeX(left + 6, br.top + 2, true);
+        placeX(left + 6, br.top + 9, true); // écart de bord = centré à 50px
         bar.style.transition = 'opacity .32s ease';
         bar.style.opacity = '0';
         setTimeout(function () {
@@ -1101,13 +1113,13 @@
   function enterChat() {
     iaState = 'chat';
     iaRoot.classList.add('ia-chat');
-    var h = iaBase, sb = iaSafeB();
+    var h = iaBase;
     // le composer descend en bas, plein cadre
     iaBar.style.transition = 'left .55s ' + EASE + ',top .55s ' + EASE +
       ',width .55s ' + EASE + ',height .3s ' + EASE;
     iaBar.style.left = '12px';
     iaBar.style.width = (window.innerWidth - 24) + 'px';
-    iaBar.style.top = (window.innerHeight - sb - h - 12) + 'px';
+    iaBar.style.top = iaBottomY(h) + 'px';
     iaBar.style.height = h + 'px';
     iaTx.style.height = (h - 20) + 'px';
     // la croix file en haut à droite de l'écran
@@ -1126,8 +1138,17 @@
     buzz(13);
     var first = (iaState === 'composer');
     iaTx.value = '';
-    if (first) enterChat();
-    iaAutoGrow();
+    iaTx.scrollTop = 0;
+    if (first) {
+      enterChat(); // place + taille déjà calées en bas
+    } else {
+      // après envoi : retour à l'épaisseur minimale, calée en bas de l'écran
+      iaBar.style.transition = 'top .4s ' + EASE + ',height .32s ' + EASE;
+      iaBar.style.height = iaBase + 'px';
+      iaTx.style.height = (iaBase - 20) + 'px';
+      iaTx.style.overflowY = 'hidden';
+      iaBar.style.top = iaBottomY(iaBase) + 'px';
+    }
     // la bulle s'installe en haut à droite : son gris FOND progressivement
     // pendant que le texte s'envole vers elle (et se grise en chemin)
     var m = appendMsg(txt);
@@ -1191,6 +1212,7 @@
       iaSend.removeAttribute('style');
       iaMsgs.innerHTML = '';
       iaTx.value = '';
+      iaPreKb = null;
       iaState = 'closed';
     }, 600);
   }
@@ -1222,36 +1244,72 @@
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); iaSendMsg(); }
   });
 
-  // ---- Déplacement du composer (poignée = sa bordure) ----
-  iaBar.addEventListener('pointerdown', function (e) {
-    if (iaState !== 'composer' && iaState !== 'chat') return;
-    if (e.target === iaTx || iaTx.contains(e.target) || iaSend.contains(e.target)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    try { iaBar.setPointerCapture(e.pointerId); } catch (err) {}
+  // ---- Déplacement : appui long n'importe où puis glisser ; bords = poignée directe ----
+  var iaHoldTimer = null, iaArm = null, iaSuppress = false;
+  function iaStartDrag(e, fromTx) {
     var r = iaBar.getBoundingClientRect();
-    iaDrag = { x0: e.clientX, y0: e.clientY, left: r.left, top: r.top, moved: false };
+    iaDrag = { x0: e.clientX, y0: e.clientY, left: r.left, top: r.top, moved: false, fromTx: !!fromTx };
     iaBar.style.transition = 'none';
     iaX.style.transition = 'none';
     iaBar.style.cursor = 'grabbing';
+    iaBar.classList.add('ia-grabbing');
+    try { iaBar.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  iaBar.addEventListener('pointerdown', function (e) {
+    if (iaState !== 'composer' && iaState !== 'chat') return;
+    if (iaSend.contains(e.target)) return;
+    var onTx = (e.target === iaTx);
+    iaArm = { x0: e.clientX, y0: e.clientY, id: e.pointerId, onTx: onTx };
+    if (!onTx) {
+      // bordure du composer = poignée immédiate
+      e.preventDefault();
+      e.stopPropagation();
+      iaStartDrag(e, false);
+    } else {
+      // dans le texte : appui long (450 ms) puis glisser pendant l'appui
+      iaHoldTimer = setTimeout(function () {
+        iaHoldTimer = null;
+        if (!iaArm) return;
+        buzz(8);
+        iaStartDrag({ clientX: iaArm.x0, clientY: iaArm.y0, pointerId: iaArm.id }, true);
+      }, 450);
+    }
   });
   iaBar.addEventListener('pointermove', function (e) {
-    if (!iaDrag) return;
+    if (!iaDrag) {
+      if (iaArm && iaArm.onTx && iaHoldTimer) {
+        var ddx = e.clientX - iaArm.x0, ddy = e.clientY - iaArm.y0;
+        if (Math.sqrt(ddx * ddx + ddy * ddy) > 10) {
+          clearTimeout(iaHoldTimer); iaHoldTimer = null; iaArm = null; // geste natif (sélection/défilement)
+        }
+      }
+      return;
+    }
     var dx = e.clientX - iaDrag.x0, dy = e.clientY - iaDrag.y0;
     if (!iaDrag.moved && Math.sqrt(dx * dx + dy * dy) < 6) return;
-    iaDrag.moved = true;
+    if (!iaDrag.moved) {
+      iaDrag.moved = true;
+      if (iaDrag.fromTx) {
+        iaSuppress = true;
+        try { iaTx.blur(); } catch (err) {}
+      }
+      buzz(8);
+    }
     var r = iaBar.getBoundingClientRect();
     var left = Math.max(6, Math.min(window.innerWidth - r.width - 6, iaDrag.left + dx));
     var top = Math.max(6, Math.min(window.innerHeight - r.height - 6, iaDrag.top + dy));
     iaBar.style.left = left + 'px';
     iaBar.style.top = top + 'px';
-    if (iaState === 'composer') iaX.style.left = (left + 6) + 'px', iaX.style.top = (top + 2) + 'px';
+    if (iaState === 'composer') iaX.style.left = (left + 6) + 'px', iaX.style.top = (top + 9) + 'px';
   });
   function iaDragEnd() {
+    if (iaHoldTimer) { clearTimeout(iaHoldTimer); iaHoldTimer = null; }
+    iaArm = null;
     if (!iaDrag) return;
     var moved = iaDrag.moved;
     iaDrag = null;
     iaBar.style.cursor = 'grab';
+    iaBar.classList.remove('ia-grabbing');
     if (moved) {
       iaBar.style.transition = 'left .52s ' + EASE + ',top .52s ' + EASE + ',width .52s ' + EASE +
         ',height .32s ' + EASE;
@@ -1261,16 +1319,26 @@
   }
   iaBar.addEventListener('pointerup', iaDragEnd);
   iaBar.addEventListener('pointercancel', iaDragEnd);
+  iaBar.addEventListener('click', function (e) {
+    if (iaSuppress) { iaSuppress = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
 
-  // ---- Clavier mobile : le composer reste au-dessus ----
+  // ---- Clavier mobile : au-dessus du clavier, retour en bas à sa fermeture ----
+  var iaPreKb = null;
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', function () {
       if (iaState === 'closed' || iaState === 'closing') return;
       var vv = window.visualViewport;
-      if (vv.height < window.innerHeight - 80) {
-        var r = iaBar.getBoundingClientRect();
+      var kbOpen = vv.height < window.innerHeight - 80;
+      var r = iaBar.getBoundingClientRect();
+      if (kbOpen) {
+        if (iaPreKb === null) iaPreKb = r.top;
         iaBar.style.transition = 'top .25s ease';
         iaBar.style.top = (vv.offsetTop + vv.height - r.height - 12) + 'px';
+      } else if (iaPreKb !== null) {
+        iaBar.style.transition = 'top .32s ' + EASE;
+        iaBar.style.top = (iaState === 'chat') ? (iaBottomY(r.height) + 'px') : (iaPreKb + 'px');
+        iaPreKb = null;
       }
     });
   }
@@ -1311,12 +1379,16 @@
     var LONG = 'the deepest background trees. Ultra-detailed textures, nothing is smooth. ' +
       'Macro-level details on bark, leaves, soil, and fur. 4k resolution, sharply focused ' +
       'edges everywhere, natural sunlight filtering through canopy. --ar 16:9 --style raw';
-    if (mode === '8' || mode === '9') {
+    if (mode === '8' || mode === '9' || mode === '0') {
       // timeline lente : captures en temps réel des états intermédiaires
       setTimeout(function () { openIA(); }, 3000);
-      setTimeout(function () { iaTx.value = 'Un message qui part vers le haut à droite.'; iaAutoGrow(); }, 4200);
+      setTimeout(function () {
+        iaTx.value = (mode === '0') ? (LONG + ' ' + LONG) : 'Un message qui part vers le haut à droite.';
+        iaAutoGrow();
+      }, 4200);
       setTimeout(function () { iaSendMsg(); }, 6000);
       if (mode === '9') setTimeout(closeIA, 7200);
+      if (mode === '0') setTimeout(iaMenuToggle, 8200);
       return;
     }
     setTimeout(function () {
