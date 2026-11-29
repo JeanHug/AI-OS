@@ -50,6 +50,34 @@
   // -------------------------------------------------------------------------
   // Accès direct à la connexion VNC (window.__aiosUI injecté côté page)
   // -------------------------------------------------------------------------
+  // ---- Auto-guérison : si le script module a été perdu (injection ancienne),
+  // on le régénère nous-mêmes ; et un repli local rend la molette utilisable
+  // même si aucun module ne s'exécute jamais.
+  function ensureModule() {
+    if ((window.__aiosUI && window.__aiosC2E) || window.__aiosModTried) return;
+    window.__aiosModTried = true;
+    try {
+      var m = document.createElement('script');
+      m.type = 'module';
+      m.textContent = 'import UI from "./app/ui.js"; import { clientToElement } from "./core/util/element.js";' +
+        ' window.__aiosUI = UI; window.__aiosC2E = clientToElement;';
+      document.head.appendChild(m);
+    } catch (e) {}
+    window.__aiosModTried = false; // réessai possible tant que rien n'arrive
+  }
+  function localC2E(x, y, elem) {
+    var b = elem.getBoundingClientRect();
+    var w = elem.width || b.width || 1, h = elem.height || b.height || 1;
+    var px = (x - b.left) * (w / (b.width || 1));
+    var py = (y - b.top) * (h / (b.height || 1));
+    return {
+      x: Math.max(0, Math.min(w - 1, Math.round(px))),
+      y: Math.max(0, Math.min(h - 1, Math.round(py))),
+    };
+  }
+  ensureModule();
+  setInterval(ensureModule, 1500);
+
   function rfbObj() { return (window.__aiosUI && window.__aiosUI.rfb) || null; }
   function canvasEl() { return document.querySelector('#noVNC_container canvas'); }
   function toFb(cx, cy) {
@@ -333,11 +361,12 @@
     // puis relâchement.
     var r = rfbObj(), c = canvasEl();
     var pos = null;
-    if (c && window.__aiosC2E) {
+    if (c) {
       var b = c.getBoundingClientRect();
       var cx = (lastCX == null ? b.left + b.width / 2 : lastCX);
       var cy = (lastCY == null ? b.top + b.height / 2 : lastCY);
-      try { pos = window.__aiosC2E(cx, cy, c); } catch (e) {}
+      var conv = window.__aiosC2E || localC2E;
+      try { pos = conv(cx, cy, c); } catch (e) {}
     }
     if (r && pos && typeof r._handleMouseButton === 'function') {
       try {
@@ -349,13 +378,14 @@
         return;
       } catch (e) {}
     }
-    if (pos) {
-      // Repli : la molette par xdotool, au même point.
-      apiPost('/api/desktop/mouse', {
-        action: 'scroll', direction: dir < 0 ? 'up' : 'down',
-        x: Math.round(pos.x), y: Math.round(pos.y), amount: 1,
-      });
-    }
+    // Repli universel : la molette par xdotool, au même point — ne dépend
+    // d'aucun module ni d'aucun objet interne.
+    var p = pos || toFb(lastCX == null ? window.innerWidth / 2 : lastCX,
+                        lastCY == null ? window.innerHeight / 2 : lastCY);
+    apiPost('/api/desktop/mouse', {
+      action: 'scroll', direction: dir < 0 ? 'up' : 'down',
+      x: Math.round(p.x), y: Math.round(p.y), amount: 1,
+    });
   }
   // ---- Moteur de défilement CONTINU : 50 Hz + accumulation fractionnelle ----
   // Plus aucun « cran » isolé : le flux de crans est continu, et le relâchement
