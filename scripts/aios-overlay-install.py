@@ -14,6 +14,7 @@ h = h.replace("<script src=aios-overlay.js></script>", "")
 # d'autorisation), on repart par le vrai passage par '/' qui pose le cookie.
 heal = r"""<script id="aios-heal">
 (function () {
+  if (/[?&](iashoot|iacheck|aiostest)=/.test(location.search)) return; // banc de test : jamais de heal
   var m = /[?&]s=([^&]+)/.exec(location.search);
   if (!m) return;
   var sig = decodeURIComponent(m[1]);

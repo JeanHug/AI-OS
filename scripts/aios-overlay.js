@@ -904,6 +904,47 @@
     '#aios-ia.ia-folding .ia-sheet,#aios-ia.ia-folding .ia-msgs,#aios-ia.ia-folding .ia-head{',
     '  transform:scale(.42);opacity:0;',
     '  transition:transform .52s cubic-bezier(.55,0,.85,.35),opacity .34s ease}',
+    // ---- sélecteur de modèle ----
+    '#aios-ia .ia-mbtn{margin-left:auto;margin-right:8px;height:34px;min-width:0;min-height:0;',
+    '  border:1px solid #dadce0;background:#fff;border-radius:17px;padding:0 10px 0 7px;',
+    '  display:flex;align-items:center;gap:6px;cursor:pointer;pointer-events:auto;z-index:5;',
+    '  box-shadow:0 1px 3px rgba(0,0,0,.06);transition:box-shadow .25s ease}',
+    '#aios-ia .ia-mbtn:active{box-shadow:0 2px 10px rgba(0,0,0,.14)}',
+    '#aios-ia .ia-mbtn .ia-mname{font-size:12.5px;font-weight:500;color:#3c4043;max-width:158px;',
+    '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '#aios-ia .ia-mchev{transition:transform .32s cubic-bezier(.22,1,.36,1)}',
+    '#aios-ia.ia-mopen .ia-mchev{transform:rotate(180deg)}',
+    '#aios-ia .ia-mscrim{position:absolute;inset:0;background:rgba(32,33,36,.3);opacity:0;pointer-events:none;',
+    '  z-index:6;transition:opacity .3s ease}',
+    '#aios-ia.ia-mopen .ia-mscrim{opacity:1;pointer-events:auto}',
+    '#aios-ia .ia-mmenu{position:absolute;top:52px;right:8px;width:318px;max-height:calc(100% - 68px);',
+    '  overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:16px;',
+    '  border:1px solid #e8eaed;box-shadow:0 16px 48px rgba(0,0,0,.24);z-index:7;padding:6px 0 10px;',
+    '  opacity:0;pointer-events:none;transform:scale(.94) translateY(-8px);transform-origin:top right;',
+    '  transition:opacity .26s ease,transform .32s cubic-bezier(.22,1,.36,1)}',
+    '#aios-ia.ia-mopen .ia-mmenu{opacity:1;pointer-events:auto;transform:none}',
+    '#aios-ia .ia-mgrp{display:flex;align-items:center;gap:8px;padding:11px 16px 5px;',
+    '  font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#5f6368}',
+    '#aios-ia .ia-mrow{display:flex;align-items:center;gap:11px;margin:2px 6px;padding:8px;',
+    '  border-radius:12px;cursor:pointer;transition:background-color .18s ease}',
+    '#aios-ia .ia-mrow:active{background:#f1f3f4}',
+    '#aios-ia .ia-mrow.sel{background:#f1f3f4}',
+    '#aios-ia .ia-mlogo{flex:0 0 auto;width:22px;height:22px;display:flex;align-items:center;justify-content:center}',
+    '#aios-ia .ia-mtxt{display:flex;flex-direction:column;min-width:0;flex:1}',
+    '#aios-ia .ia-mname2{font-size:13.5px;font-weight:500;color:#202124;',
+    '  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#aios-ia .ia-mcap{font-size:10.5px;color:#9aa0a6;margin-top:1px}',
+    '#aios-ia .ia-mreason{margin:2px 12px 8px;padding:9px 10px 10px;background:#f8f9fa;border-radius:12px;',
+    '  display:flex;flex-wrap:wrap;gap:6px;animation:ia-mgrow .3s cubic-bezier(.22,1,.36,1)}',
+    '@keyframes ia-mgrow{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}',
+    '#aios-ia .ia-pill{border:1px solid #dadce0;background:#fff;border-radius:14px;height:27px;',
+    '  min-width:0;min-height:0;padding:0 11px;font-size:11.5px;font-weight:500;color:#3c4043;',
+    '  cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease,',
+    '  transform .2s cubic-bezier(.22,1,.36,1)}',
+    '#aios-ia .ia-pill:active{transform:scale(.93)}',
+    '#aios-ia .ia-pill.on{background:#202124;border-color:#202124;color:#fff}',
+    '#aios-ia .ia-mcap2{flex-basis:100%;font-family:ui-monospace,Menlo,Consolas,monospace;',
+    '  font-size:9.5px;color:#9aa0a6;margin-top:3px}',
   ].join('\n');
   document.head.appendChild(iaStyle);
 
@@ -938,6 +979,178 @@
   iaRoot.appendChild(iaBar);
   iaRoot.appendChild(iaX);
   document.body.appendChild(iaRoot);
+
+  // ==== Sélecteur de modèle — catalogue statique (aucun appel réseau) ====
+  var M_LABELS = { none: 'Désactivé', 'default': 'Par défaut', instant: 'Instantané',
+    minimal: 'Minimal', low: 'Faible', medium: 'Moyen', high: 'Élevé', xhigh: 'Maximal' };
+  function iaLogo(kind, s) {
+    var o = '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" style="display:block">';
+    if (kind === 'g') {
+      return '<svg viewBox="0 0 48 48" width="' + s + '" height="' + s + '" style="display:block">' +
+        '<path fill="#4285F4" d="M45.1 24.5c0-1.6-.15-3.2-.43-4.7H24v9h11.9c-.5 2.8-2.1 5.2-4.4 6.8v5.6h7.1c4.2-3.9 6.5-9.6 6.5-16.7z"/>' +
+        '<path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.6-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.1H4.3v5.8C8 41.5 15.4 46 24 46z"/>' +
+        '<path fill="#FBBC05" d="M11.6 28.1c-.45-1.3-.7-2.7-.7-4.1s.25-2.8.7-4.1v-5.8H4.3C2.8 17.2 2 20.5 2 24s.8 6.8 2.3 9.9l7.3-5.8z"/>' +
+        '<path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.1 29.9 2 24 2 15.4 2 8 6.5 4.3 14.1l7.3 5.8c1.7-5.2 6.6-9.1 12.4-9.1z"/>' +
+        '</svg>';
+    }
+    if (kind === 'groq') {
+      return o + '<path fill="#FF4F00" d="M13.6 2 4.6 12.6h5.1L8.4 22l9.4-11.2h-5.3L13.6 2z"/></svg>';
+    }
+    if (kind === 'qwen') {
+      return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" style="display:block">' +
+        '<defs><linearGradient id="iaqg" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#8B7BF7"/><stop offset="1" stop-color="#5B49E0"/></linearGradient></defs>' +
+        '<path fill="url(#iaqg)" d="M12 1.6l2.4 3.3 4-1-.3 4 3.7 1.6-2.8 2.9 2 3.5-4 .4-.6 4-3.4-2.1-3.4 2.1-.6-4-4-.4 2-3.5-2.8-2.9 3.7-1.6-.3-4 4 1z"/>' +
+        '<path fill="#fff" d="M12 8.4l2.1 3.6h-4.2z"/><circle cx="12" cy="12.7" r="1.05" fill="#2A1E8C"/></svg>';
+    }
+    if (kind === 'gpt') {
+      return o + '<path fill="#0F0F0F" d="M12 2c1.2 0 2.3.63 2.9 1.68l1.14 2 2.38-.42c1.2-.2 2.4.47 2.89 1.58.5 1.1.2 2.4-.75 3.17l-1.8 1.45v2.88l1.8 1.45c.95.77 1.25 2.07.75 3.17-.5 1.11-1.7 1.79-2.9 1.58l-2.37-.42-1.15 2c-.6 1.05-1.7 1.68-2.9 1.68s-2.3-.63-2.9-1.68l-1.15-2-2.37.42c-1.2.2-2.4-.47-2.9-1.58-.5-1.1-.2-2.4.75-3.17l1.8-1.45v-2.88l-1.8-1.45c-.95-.77-1.25-2.07-.75-3.17.5-1.11 1.7-1.79 2.9-1.58l2.38.42 1.14-2C9.7 2.63 10.8 2 12 2z"/>' +
+        '<circle cx="12" cy="12" r="3.3" fill="#fff"/></svg>';
+    }
+    if (kind === 'incep') {
+      return o + '<rect x="1" y="1" width="22" height="22" rx="6" fill="#0E1E22"/>' +
+        '<path fill="#F5EFE3" d="M6 5.6h7.1v4H9.7v3.9H6z"/>' +
+        '<path fill="#F5EFE3" d="M18 18.4h-7.1v-4h3.4v-3.9H18z"/></svg>';
+    }
+    if (kind === 'ifm') {
+      return o + '<g stroke="#141414" stroke-width="1.15"><path d="M7 6.5l3 2M10 8.5l2.6-2.7M10 8.5l.8 3.6M10.8 12.1l3.7 1.2M14.5 13.3l2.6-2.2M10.8 12.1L7.4 14M7.4 14l.6 3.4M14.5 13.3l.3 3.6M11 4.2l3.2.7"/></g>' +
+        '<g fill="#141414"><circle cx="7" cy="6.5" r="1.35"/><circle cx="10" cy="8.5" r="1.7"/>' +
+        '<circle cx="12.6" cy="5.8" r="1.15"/><circle cx="10.8" cy="12.1" r="1.9"/>' +
+        '<circle cx="14.5" cy="13.3" r="1.55"/><circle cx="17.1" cy="11.1" r="1.1"/>' +
+        '<circle cx="7.4" cy="14" r="1.35"/><circle cx="8" cy="17.4" r="1.15"/>' +
+        '<circle cx="14.8" cy="16.9" r="1.25"/><circle cx="11" cy="4.2" r="1"/>' +
+        '<circle cx="14.2" cy="4.9" r="1"/></g></svg>';
+    }
+    return o + '</svg>';
+  }
+  var IA_MODELS = [
+    { prov: 'Google', plogo: 'g', items: [
+      { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', short: '4 Hydrogen', logo: 'g',
+        rParam: 'thinkingLevel', rLevels: ['low', 'medium', 'high', 'xhigh'], rDefault: 'high', maxOut: 65536 },
+      { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', short: '3.8 Flash', logo: 'g',
+        rParam: 'thinkingLevel', rLevels: ['low', 'medium', 'high'], rDefault: 'medium', maxOut: 65536 },
+      { id: 'gemini-3.7-flash', name: 'Gemini 3.7 Flash', short: '3.7 Flash', logo: 'g',
+        rParam: 'thinkingLevel', rLevels: ['low', 'medium', 'high'], rDefault: 'medium', maxOut: 65536 },
+      { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', short: '3.5 Flash-Lite', logo: 'g',
+        rParam: 'thinkingLevel', rLevels: ['minimal', 'low', 'medium', 'high'], rDefault: 'minimal', maxOut: 65536 },
+      { id: 'gemma-4-31b-it', name: 'Gemma 4 31B', short: 'Gemma 4 31B', logo: 'g',
+        rParam: 'thinkingLevel', rLevels: ['minimal', 'high'], rDefault: 'high', maxOut: 32768 },
+      { id: 'gemma-4-26b-a4b-it', name: 'Gemma 4 26B A4B', short: 'Gemma 4 26B', logo: 'g',
+        rParam: 'thinkingLevel', rLevels: ['minimal', 'high'], rDefault: 'high', maxOut: 32768 }
+    ] },
+    { prov: 'Groq', plogo: 'groq', items: [
+      { id: 'qwen/qwen3.8-27b', name: 'Qwen 3.8 27B', short: 'Qwen 3.8', logo: 'qwen',
+        rParam: 'reasoning_effort', rLevels: ['none', 'default', 'low', 'medium', 'high'], rDefault: 'default', maxOut: 16384 },
+      { id: 'openai/gpt-oss-120b', name: 'GPT-OSS 120B', short: 'GPT-OSS 120B', logo: 'gpt',
+        rParam: 'reasoning_effort', rLevels: ['low', 'medium', 'high'], rDefault: 'medium', maxOut: 65536 },
+      { id: 'openai/gpt-oss-20b', name: 'GPT-OSS 20B', short: 'GPT-OSS 20B', logo: 'gpt',
+        rParam: 'reasoning_effort', rLevels: ['low', 'medium', 'high'], rDefault: 'medium', maxOut: 65536 }
+    ] },
+    { prov: 'Inception', plogo: 'incep', items: [
+      { id: 'mercury-3', name: 'Mercury 3', short: 'Mercury 3', logo: 'incep',
+        rParam: 'reasoning_effort', rLevels: ['instant', 'low', 'medium', 'high'], rDefault: 'medium', maxOut: 131072 }
+    ] },
+    { prov: 'IFM', plogo: 'ifm', items: [
+      { id: 'IFM/K2-Horizon-375B-A23B', name: 'K2 Horizon 375B A23B', short: 'K2 Horizon', logo: 'ifm',
+        rParam: 'chat_template_kwargs.reasoning_effort', rLevels: ['low', 'medium', 'high'], rDefault: 'high', maxOut: 262144 }
+    ] }
+  ];
+  function iaMFind(id) {
+    for (var i = 0; i < IA_MODELS.length; i++) {
+      var it = IA_MODELS[i].items;
+      for (var j = 0; j < it.length; j++) if (it[j].id === id) return it[j];
+    }
+    return IA_MODELS[0].items[0];
+  }
+  var iaMState = { model: 'gemini-4-hydrogen', levels: {} };
+  try {
+    var stM = JSON.parse(localStorage.getItem('aios.iamodel') || 'null');
+    if (stM && stM.model && iaMFind(stM.model).id === stM.model) iaMState = stM;
+  } catch (e) {}
+  function iaMModel() { return iaMFind(iaMState.model); }
+  function iaMLevel(m) { return iaMState.levels[m.id] || m.rDefault; }
+  function iaMSave() { try { localStorage.setItem('aios.iamodel', JSON.stringify(iaMState)); } catch (e) {} }
+  function iaMNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); }
+
+  var iaModelBtn = el('<button class="ia-mbtn" aria-label="Choisir le modèle"></button>');
+  var iaMScrim = el('<div class="ia-mscrim"></div>');
+  var iaMMenu = el('<div class="ia-mmenu"></div>');
+  iaHead.appendChild(iaModelBtn);
+  iaRoot.appendChild(iaMScrim);
+  iaRoot.appendChild(iaMMenu);
+
+  function renderMBtn() {
+    var m = iaMModel();
+    iaModelBtn.innerHTML = '<span class="ia-mlogo" style="width:19px;height:19px">' + iaLogo(m.logo, 19) + '</span>' +
+      '<span class="ia-mname">' + m.short + ' · ' + M_LABELS[iaMLevel(m)] + '</span>' +
+      '<svg class="ia-mchev" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#5f6368"' +
+      ' stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  }
+  function renderMMenu() {
+    var html = '';
+    for (var i = 0; i < IA_MODELS.length; i++) {
+      var grp = IA_MODELS[i];
+      html += '<div class="ia-mgrp">' + iaLogo(grp.plogo, 18) + '<span>' + grp.prov + '</span></div>';
+      for (var j = 0; j < grp.items.length; j++) {
+        var m = grp.items[j], sel = (m.id === iaMState.model);
+        html += '<div class="ia-mrow' + (sel ? ' sel' : '') + '" data-id="' + m.id + '">' +
+          '<span class="ia-mlogo">' + iaLogo(m.logo, 22) + '</span>' +
+          '<span class="ia-mtxt"><span class="ia-mname2">' + m.name + '</span>' +
+          '<span class="ia-mcap">' + iaMNum(m.maxOut) + ' tokens max</span></span>' +
+          (sel ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#1a73e8"' +
+            ' stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</div>';
+        if (sel) {
+          html += '<div class="ia-mreason">';
+          for (var k = 0; k < m.rLevels.length; k++) {
+            var lv = m.rLevels[k], on = (lv === iaMLevel(m));
+            html += '<button class="ia-pill' + (on ? ' on' : '') + '" data-id="' + m.id +
+              '" data-lv="' + lv + '">' + M_LABELS[lv] + '</button>';
+          }
+          html += '<div class="ia-mcap2">' + m.rParam + '=' + iaMLevel(m) + ' · max_tokens=' +
+            iaMNum(m.maxOut) + (iaMLevel(m) === m.rDefault ? ' · défaut du modèle' : '') + '</div>';
+          html += '</div>';
+        }
+      }
+    }
+    iaMMenu.innerHTML = html;
+  }
+  var iaMOpen = false;
+  function iaModelsOpen() {
+    iaMenuClose();
+    iaMOpen = true;
+    renderMMenu();
+    iaRoot.classList.add('ia-mopen');
+    buzz(8);
+  }
+  function iaModelsClose() {
+    iaMOpen = false;
+    iaRoot.classList.remove('ia-mopen');
+  }
+  iaModelBtn.addEventListener('click', function () {
+    if (iaMOpen) { iaModelsClose(); return; }
+    iaModelsOpen();
+  });
+  iaMScrim.addEventListener('click', iaModelsClose);
+  iaMMenu.addEventListener('click', function (e) {
+    var t = e.target, node = null;
+    while (t && t !== iaMMenu) {
+      if (t.classList && t.classList.contains('ia-pill')) { node = t; break; }
+      if (t.classList && t.classList.contains('ia-mrow')) { node = t; break; }
+      t = t.parentNode;
+    }
+    if (!node) return;
+    if (node.classList.contains('ia-pill')) {
+      iaMState.levels[node.getAttribute('data-id')] = node.getAttribute('data-lv');
+    } else {
+      iaMState.model = node.getAttribute('data-id');
+    }
+    iaMSave();
+    renderMMenu();
+    renderMBtn();
+    buzz(6);
+  });
+  renderMBtn();
 
   function geminiSvg(size) {
     return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size +
@@ -1168,6 +1381,7 @@
     try { iaTx.blur(); } catch (e) {}
     var br = bar.getBoundingClientRect();
     var orgX = br.left + br.width / 2, orgY = br.top + br.height / 2;
+    iaModelsClose();
     iaRoot.classList.remove('ia-chat', 'ia-xon');
     // la page entière s'aspire vers la barre d'outils
     [iaSheet, iaMsgs, iaHead, iaMenu].forEach(function (n) {
@@ -1217,6 +1431,7 @@
   // ---- Menu hamburger : boulette <-> croix, menu vide ----
   function iaMenuToggle() {
     if (iaMenuOpen) { iaMenuClose(); return; }
+    iaModelsClose();
     iaMenuOpen = true;
     iaRoot.classList.add('ia-menuopen');
     buzz(8);
@@ -1370,9 +1585,26 @@
   }
   if (/[?&]iacheck=1/.test(location.search)) setTimeout(iaSelfTest, 2500);
   (function () {
-    var m = /[?&]iashoot=(\d)/.exec(location.search);
+    var m = /[?&]iashoot=(\d+)/.exec(location.search);
     if (!m) return;
     var mode = m[1];
+    if (mode === '10' || mode === '11') {
+      setTimeout(function () { openIA(); }, 800);
+      setTimeout(function () { iaTx.value = 'Quel modèle choisir pour résumer cette page ?'; iaAutoGrow(); }, 1500);
+      setTimeout(function () { iaSendMsg(); }, 2300);
+      setTimeout(function () {
+        iaModelsOpen();
+        if (mode === '11') setTimeout(function () {
+          var r = iaMMenu.querySelector('.ia-mrow[data-id="IFM/K2-Horizon-375B-A23B"]');
+          if (r) r.click();
+          setTimeout(function () {
+            var p = iaMMenu.querySelector('.ia-pill[data-lv="medium"]');
+            if (p) p.click();
+          }, 550);
+        }, 550);
+      }, 3300);
+      return;
+    }
     var LONG = 'the deepest background trees. Ultra-detailed textures, nothing is smooth. ' +
       'Macro-level details on bark, leaves, soil, and fur. 4k resolution, sharply focused ' +
       'edges everywhere, natural sunlight filtering through canopy. --ar 16:9 --style raw';
