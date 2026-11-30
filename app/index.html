@@ -371,7 +371,10 @@ main::-webkit-scrollbar-track{background:transparent}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div class="side-body" id="modelList"></div>
+      <div class="side-body">
+        <div id="modelList"></div>
+        <div id="acctBox"></div>
+      </div>
     </aside>
   </div>
 </div>
@@ -434,9 +437,9 @@ const MODELS = [
   {id:'gemma-4-31b-it', name:'Gemma 4 31B', short:'Gemma 4 31B', logo:'g', api:'gemini-2-5-pro', family:'gemini', rParam:'thinkingLevel', rLevels:['minimal','high'], rDefault:'high', maxOut:32768},
   {id:'gemma-4-26b-a4b-it', name:'Gemma 4 26B A4B', short:'Gemma 4 26B', logo:'g', api:'gemini-3-1-pro', family:'gemini', rParam:'thinkingLevel', rLevels:['minimal','high'], rDefault:'high', maxOut:32768},
   // ---- Groq ----
-  {id:'qwen/qwen3.8-27b', name:'Qwen 3.8 27B', short:'Qwen 3.8', logo:'qwen', api:'groq-qwen-3-8-27b', family:'openai', rParam:'reasoning_effort', rLevels:['none','default','low','medium','high'], rDefault:'default', maxOut:32768},
-  {id:'openai/gpt-oss-120b', name:'GPT-OSS 120B', short:'GPT-OSS 120B', logo:'gpt', api:'gpt-6-astra', family:'openai', rParam:'reasoning_effort', rLevels:['low','medium','high'], rDefault:'medium', maxOut:65536},
-  {id:'openai/gpt-oss-20b', name:'GPT-OSS 20B', short:'GPT-OSS 20B', logo:'gpt', api:'gpt-6-luna', family:'openai', rParam:'reasoning_effort', rLevels:['low','medium','high'], rDefault:'medium', maxOut:65536},
+  {id:'qwen/qwen3.8-27b', name:'Qwen 3.8 27B', short:'Qwen 3.8', logo:'qwen', api:'groq-qwen-3-8-27b', family:'openai', rParam:'reasoning_effort', rLevels:['none','default','low','medium','high'], rDefault:'default', maxOut:1000},
+  {id:'openai/gpt-oss-120b', name:'GPT-OSS 120B', short:'GPT-OSS 120B', logo:'gpt', api:'gpt-6-astra', family:'openai', rParam:'reasoning_effort', rLevels:['low','medium','high'], rDefault:'medium', maxOut:16384},
+  {id:'openai/gpt-oss-20b', name:'GPT-OSS 20B', short:'GPT-OSS 20B', logo:'gpt', api:'gpt-6-luna', family:'openai', rParam:'reasoning_effort', rLevels:['low','medium','high'], rDefault:'medium', maxOut:16384},
   // ---- Inception ----
   {id:'mercury-3', name:'Mercury 3', short:'Mercury 3', logo:'incep', api:'mercury-3', family:'diff', rParam:'reasoning_effort', rLevels:['instant','low','medium','high'], rDefault:'medium', maxOut:131072},
   // ---- IFM ----
@@ -725,10 +728,10 @@ function toast(t){
    Compte — boutons grisés → « Non disponible ! »
    ============================================================ */
 function wireAccount(){
-  // Injecte un bloc compte dans le panneau (après le catalogue)
-  const list=$('modelList');
-  const acct=document.createElement('div'); acct.className='acct';
-  acct.innerHTML=
+  // Injecte un bloc compte dans le panneau (conteneur dédié, non reconstruit)
+  const box=$('acctBox');
+  box.innerHTML=
+    '<div class="acct">'+
     '<div class="a-nm">'+logoSvg('g')+' Agent</div>'+
     '<div class="a-mail">compte unique · test</div>'+
     '<button class="set-btn off" id="sbOut" type="button">'+
@@ -738,8 +741,8 @@ function wireAccount(){
     '<button class="set-btn off" id="sbPw" type="button">'+
       '<span>Changer le mot de passe</span>'+
       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'+
-    '</button>';
-  list.appendChild(acct);
+    '</button>'+
+    '</div>';
   $('sbOut').onclick=()=>toast('Non disponible !');
   $('sbPw').onclick=()=>toast('Non disponible !');
 }
