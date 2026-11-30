@@ -1021,6 +1021,10 @@
         '<circle cx="14.8" cy="16.9" r="1.25"/><circle cx="11" cy="4.2" r="1"/>' +
         '<circle cx="14.2" cy="4.9" r="1"/></g></svg>';
     }
+    if (kind === 'ms') {
+      return o + '<rect x="2" y="2" width="20" height="20" rx="5" fill="#4C6EF5"/>' +
+        '<path fill="#fff" d="M6.5 16V9.6L9.5 5.5L12 9.6L14.5 5.5L17.5 9.6V16z"/></svg>';
+    }
     return o + '</svg>';
   }
   var IA_MODELS = [
@@ -1053,6 +1057,78 @@
     { prov: 'IFM', plogo: 'ifm', items: [
       { id: 'IFM/K2-Horizon-375B-A23B', name: 'K2 Horizon 375B A23B', short: 'K2 Horizon', logo: 'ifm',
         rParam: 'chat_template_kwargs.reasoning_effort', rLevels: ['low', 'medium', 'high'], rDefault: 'high', maxOut: 262144 }
+    ] },
+    { prov: 'ModelScope', plogo: 'ms', items: [
+      { id: 'deepseek-ai/DeepSeek-V4-Pro', name: 'DeepSeek V4 Pro', short: 'V4 Pro', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'deepseek-ai/DeepSeek-V4-Pro-0813', name: 'DeepSeek V4 Pro 0813', short: 'V4 Pro 0813', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'deepseek-ai/DeepSeek-V4.1-Flash', name: 'DeepSeek V4.1 Flash', short: 'V4.1 Flash', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'deepseek-ai/DeepSeek-V4.1-Flash-1017', name: 'DeepSeek V4.1 Flash 1017', short: 'V4.1 Flash 1017', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'early-access/EA-29B-A4B', name: 'EA 29B A4B', short: 'EA 29B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'iic/Tongyi-DeepResearch-30B-A3B', name: 'Tongyi DeepResearch 30B', short: 'DeepResearch', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Menlo/Jan-nano', name: 'Jan Nano', short: 'Jan Nano', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'MiniMax/MiniMax-M3', name: 'MiniMax M3', short: 'M3', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'moonshotai/Kimi-K3.1-Pro', name: 'Kimi K3.1 Pro', short: 'K3.1 Pro', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'nex-agi/Nex-N2.5-mini', name: 'Nex N2.5 Mini', short: 'N2.5 Mini', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'nex-agi/Nex-N2.5-Pro', name: 'Nex N2.5 Pro', short: 'N2.5 Pro', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'opencompass/CompassJudger-1-32B-Instruct', name: 'Compass Judger 32B', short: 'Judger 32B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'OpenGVLab/InternVL3_5-241B-A28B', name: 'InternVL 3.5 241B', short: 'InternVL 241B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'PaddlePaddle/ERNIE-4.5-0.3B-PT', name: 'ERNIE 4.5 0.3B', short: 'ERNIE 0.3B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'PaddlePaddle/ERNIE-4.5-21B-A3B-PT', name: 'ERNIE 4.5 21B', short: 'ERNIE 21B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'PaddlePaddle/ERNIE-4.5-300B-A47B-PT', name: 'ERNIE 4.5 300B', short: 'ERNIE 300B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT', name: 'ERNIE 4.5 VL 28B', short: 'ERNIE VL 28B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen-Ambassador/Qwen3.7-Max', name: 'Qwen3.7 Max', short: '3.7 Max', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen-Ambassador/Qwen3.7-Plus', name: 'Qwen3.7 Plus', short: '3.7 Plus', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen-Ambassador/Qwen3.8-27B', name: 'Qwen3.8 27B', short: '3.8 27B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen-Ambassador/Qwen3.8-Flash-Next', name: 'Qwen3.8 Flash Next', short: '3.8 Flash Next', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen-Ambassador/Qwen3.8-Max', name: 'Qwen3.8 Max', short: '3.8 Max', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen-Ambassador/Qwen3.8-Omni-Flash', name: 'Qwen3.8 Omni Flash', short: '3.8 Omni', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen-Ambassador/Qwen4-Max', name: 'Qwen4 Max', short: 'Qwen4 Max', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen/Qwen3.5-122B-A10B', name: 'Qwen3.5 122B', short: '3.5 122B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen/Qwen3.5-27B', name: 'Qwen3.5 27B', short: '3.5 27B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen/Qwen3.5-35B-A3B', name: 'Qwen3.5 35B', short: '3.5 35B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen/Qwen3.5-397B-A17B', name: 'Qwen3.5 397B', short: '3.5 397B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Qwen/Qwen3.8-27B', name: 'Qwen3.8 27B', short: '3.8 27B', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Shanghai_AI_Laboratory/Intern-S1', name: 'Intern S1', short: 'S1', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'Shanghai_AI_Laboratory/Intern-S1-mini', name: 'Intern S1 Mini', short: 'S1 Mini', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'stepfun-ai/Step-3.5-Flash', name: 'Step 3.5 Flash', short: '3.5 Flash', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'stepfun-ai/Step-5-Preview', name: 'Step 5 Preview', short: '5 Preview', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'zai-org/GLM-4.7-Flash', name: 'GLM 4.7 Flash', short: '4.7 Flash', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 },
+      { id: 'zai-org/GLM-5.2', name: 'GLM 5.2', short: 'GLM 5.2', logo: 'ms',
+        rParam: '', rLevels: ['none'], rDefault: 'none', maxOut: 32000 }
     ] }
   ];
   function iaMFind(id) {
