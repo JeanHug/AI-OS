@@ -1223,18 +1223,14 @@ const MODELS = [
   /* Meta */
   {id:"muse-spark-1-3", label:"Muse Spark 1.3", vendor:"meta", family:"router",
    sc:[7,7,8.5,140], desc:"Modèle de raisonnement multimodal de Meta pour les workflows agentiques, multi-agents et de codage de longue durée."},
-  {id:"muse-wonder", label:"Muse Wonder", vendor:"meta", family:"router", via:"Roboflow",
-   sc:[8.5,8,8,150], desc:"Muse Wonder : la variante créative de la famille Muse (Meta) — écriture longue, reformulation, brainstorming et rendus visuels (texte + image en entrée, sortie texte)."},
+  
   /* Mistral */
-  {id:"mistral-large-4", label:"Mistral Large 4", vendor:"mistral", family:"mistral", via:"Roboflow",
-   sc:[9,8,8,90], desc:"Mistral Large 4 : le modèle amiral de Mistral AI — raisonnement, code, appel d'outils et multilingue (dont le français, langue d'origine de Mistral), avec la fenêtre de contexte la plus large de la famille."},
-  {id:"mistral-medium-3-5", label:"Mistral Medium 3.5", vendor:"mistral", family:"mistral", via:"Roboflow",
-   sc:[8,7,8,130], desc:"Mistral Medium 3.5 : le compromis qualité/prix de la famille — bon raisonnement et bon code pour un coût nettement inférieur à Large, utile pour les charges soutenues."},
-  {id:"mistral-small-4", label:"Mistral Small 4", vendor:"mistral", family:"mistral", via:"Roboflow",
-   sc:[6.5,5.5,7,220], desc:"Mistral Small 4 : le petit modèle rapide et économique — tâches simples, extraction, reformulation et pré-traitement, avec appel d'outils."},
+  
+  
+  
   /* Alibaba / Qwen */
-  {id:"qwen-3-8-max", label:"Qwen 3.8 Max", vendor:"qwen", family:"qwen", via:"ModelScope · relais Roboflow",
-   sc:[7,6,5,60], desc:"MoE de 2,4 trillions de paramètres d'Alibaba (2.4T-A95B) ; accepte texte, image et vidéo. Servi par Roboflow, avec ModelScope en secours."},
+  {id:"qwen-3-8-max", label:"Qwen 3.8 Max", vendor:"qwen", family:"qwen", via:"ModelScope",
+   sc:[7,6,5,60], desc:"MoE de 2,4 trillions de paramètres d'Alibaba (2.4T-A95B) ; accepte texte, image et vidéo. Servi par ModelScope."},
   {id:"qwen-3-8-flash-next", label:"Qwen 3.8 Flash Next", vendor:"qwen", family:"qwen",
    sc:[6,6,4,120], desc:"Flash multimodal nouvelle génération d'Alibaba : assistance au code, workflows agentiques, compréhension visuelle et vidéo."},
   {id:"qwen-3-8-2-4t", hidden:true, label:"Qwen 3.8 2.4T-A95B · ModelScope", vendor:"modelscope", family:"router",
@@ -1246,14 +1242,13 @@ const MODELS = [
   /* Moonshot */
   {id:"kimi-k3", label:"Kimi K3", vendor:"kimi", family:"router",
    sc:[8,6,4,60], desc:"Modèle multimodal open-weight de 2,8 T de paramètres de Moonshot AI ; fort en code complexe et workflows agentiques longs."},
-  {id:"kimi-k3-1-pro", label:"Kimi K3.1 Pro", vendor:"kimi", family:"router", via:"Roboflow",
-   sc:[9,7.5,4,65], desc:"Successeur de Kimi K3 (23 octobre 2026) : 3 T de paramètres, 1 M de contexte, texte, image et vidéo en entrée — codage longue haleine et travail agentique de bout en bout. Servi par Roboflow."},
+  
   /* Zhipu */
   
-  {id:"glm-5-3-flash", label:"GLM 5.3 Flash", vendor:"glm", family:"router", via:"Roboflow · secours ModelScope",
-   sc:[8,6.5,5,70], desc:"Multimodal natif de Z.ai à attention hybride sparse/linéaire ; code efficace et tâches agentiques longues. Servi par Roboflow, avec ModelScope en secours."},
-  {id:"glm-5-3", label:"GLM 5.3", vendor:"glm", family:"router", via:"Roboflow · secours ModelScope",
-   sc:[9,7.5,4.5,80], desc:"Le grand GLM de Z.ai, frère de GLM 5.3 Flash : raisonnement long, code et agents — servi par ModelScope (crédits gratuits), voie Roboflow en secours."},
+  {id:"glm-5-3-flash", label:"GLM 5.3 Flash", vendor:"glm", family:"router", via:"ModelScope",
+   sc:[8,6.5,5,70], desc:"Multimodal natif de Z.ai à attention hybride sparse/linéaire ; code efficace et tâches agentiques longues. Servi par ModelScope."},
+  {id:"glm-5-3", label:"GLM 5.3", vendor:"glm", family:"router", via:"ModelScope",
+   sc:[9,7.5,4.5,80], desc:"Le grand GLM de Z.ai, frère de GLM 5.3 Flash : raisonnement long, code et agents — servi par ModelScope (crédits gratuits)."},
   /* DeepSeek */
   {id:"deepseek-v4-1-flash", label:"DeepSeek V4.1 Flash", vendor:"deepseek", family:"router",
    sc:[7,6,6,150], desc:"MoE sparse de DeepSeek, premier modèle sur l'architecture CED ; 8 B de paramètres actifs en entrée, 16 B en sortie. Version 1017 du 17 octobre 2026, la plus récente."},
@@ -1308,7 +1303,7 @@ const MODELS = [
 /* Relais Cloudflare Worker : il détient la clé Roboflow, ce fichier n'en
    contient aucune. L'API Roboflow n'autorise en CORS que *.roboflow.com,
    d'où ce relais. */
-const API_BASE = "https://api-ai.hugdu77777.workers.dev";
+const API_BASE = "https://ai-os.hugdu77777.workers.dev/aiaios";
 const ACCESS_CODE = "ZO7NI3Jmnup0FIf1Jb6o2H7i";
 
 /* Marques SVG minimales (tracés maison, monochromes) */
@@ -4704,12 +4699,12 @@ function fileToImage(file){
    Réglages plein écran · pièces jointes multiples
    ===================================================================== */
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyC58J1paO0ULhTW0RuDfUePVeuOUmG5fZY",
-  authDomain: "ai-agent-1234a.firebaseapp.com",
-  projectId: "ai-agent-1234a",
-  storageBucket: "ai-agent-1234a.firebasestorage.app",
-  messagingSenderId: "301276637514",
-  appId: "1:301276637514:web:6d782f12d5a86369d079b3",
+  apiKey: "AIzaSyAjNm4UzacWIbm3CZJ10NVc6dPPULM8gCk",
+  authDomain: "app-ai-1234.firebaseapp.com",
+  projectId: "app-ai-1234",
+  storageBucket: "app-ai-1234.firebasestorage.app",
+  messagingSenderId: "794059721086",
+  appId: "1:794059721086:web:99c3c8884cc5516558cb2f",
   measurementId: "G-EZ6432PZS5"
 };
 
