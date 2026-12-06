@@ -9786,5 +9786,27 @@ ensureChat = ensureChat2;
 newConversation = newConversation2;
 agtSyncUI = agtSyncUI2;
 </script>
+<script>
+/* Intégration VM : la poubelle (nouvelle discussion) est remplacée par la
+   croix de fermeture de l'Agent IA (même style, même place). L'ancien bouton
+   est détaché : les liaisons internes de l'app ne s'y appliquent plus. */
+(function () {
+  var old = document.getElementById('clearbtn');
+  if (!old) return;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = old.className;
+  b.id = 'aiosclose';
+  b.title = 'Fermer';
+  b.setAttribute('aria-label', 'Fermer');
+  b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  b.addEventListener('click', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    try { parent.postMessage({ aios: 'close-agent' }, '*'); } catch (err) {}
+  });
+  old.parentNode.replaceChild(b, old);
+})();
+</script>
 </body>
 </html>

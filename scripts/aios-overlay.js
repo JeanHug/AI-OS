@@ -851,7 +851,7 @@
     '#aios-ia .ia-head{position:absolute;top:0;left:0;right:0;height:52px;',
     '  display:flex;align-items:center;opacity:0;transform:translateY(-12px);',
     '  transition:opacity .34s ease .1s,transform .34s cubic-bezier(.22,1,.36,1) .1s}',
-    '#aios-ia .ia-fwrap{position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;display:none;z-index:7;}',
+    '#aios-ia .ia-fwrap{position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;display:none;z-index:7;pointer-events:auto;}',
     '#aios-ia .ia-fwrap.on{display:block;}',
     '#aios-ia .ia-fwrap iframe{width:100%;height:100%;border:0;display:block;background:#fff;}',
     '#aios-ia.ia-chat .ia-head{opacity:1;transform:none}',
@@ -1238,15 +1238,12 @@
     if (iaState !== 'closed') return;
     iaState = 'chat';
     buzz(11);
-    iaRoot.className = 'ia-on ia-chat ia-xon';
+    iaRoot.className = 'ia-on ia-chat'; // pas de croix superposée : la fermeture est dans l'interface
     iaFWrap.classList.add('on');
-    placeX(window.innerWidth - 46, 10, true);
-    iaX.style.opacity = '1';
-    iaX.style.transform = 'none';
-    iaX.style.background = '#fff';
-    iaX.style.borderRadius = '50%';
-    iaX.style.boxShadow = '0 2px 10px rgba(0,0,0,.22)';
   }
+  window.addEventListener('message', function (e) {
+    if (e && e.data && e.data.aios === 'close-agent') closeIA();
+  });
 
   function openIA() {
     if (iaState !== 'closed') return;
@@ -1400,7 +1397,6 @@
 
   function closeIA() {
     try { iaFWrap.classList.remove('on'); } catch (e) {}
-    iaX.style.background = ''; iaX.style.borderRadius = ''; iaX.style.boxShadow = '';
     if (iaState === 'closed' || iaState === 'closing') return;
     iaState = 'closing';
     buzz(11);
