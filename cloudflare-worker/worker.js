@@ -80,6 +80,19 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // 1b. Passerelle vers le clone api-ai-os (agent IA projet AI OS) : le
+    //     routage workers.dev des workers neufs étant indisponible, le clone
+    //     est publié ici sous /aiaios/* via une liaison de service.
+    if (url.pathname === "/aiaios" || url.pathname.startsWith("/aiaios/")) {
+      const rest = url.pathname.slice("/aiaios".length) || "/";
+      const target = "https://api-ai-os.hugdu77777.workers.dev" + rest + url.search;
+      const rq = new Request(target, request);
+      const r = env.AIOSAPI ? await env.AIOSAPI.fetch(rq) : await fetch(target, rq);
+      const h = new Headers(r.headers);
+      h.set("Access-Control-Allow-Origin", "*");
+      return new Response(r.body, { status: r.status, headers: h });
+    }
+
     // 1. Gestion des requêtes CORS pre-flight
     if (request.method === "OPTIONS") {
       return new Response(null, {
@@ -98,19 +111,6 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With",
       "Cache-Control": "no-store, no-cache, must-revalidate",
     };
-
-    // 1b. Passerelle vers le clone api-ai-os (agent IA projet AI OS) : le
-    //     routage workers.dev des workers neufs étant indisponible, le clone
-    //     est publié ici sous /aiaios/* via une liaison de service.
-    if (url.pathname === "/aiaios" || url.pathname.startsWith("/aiaios/")) {
-      const rest = url.pathname.slice("/aiaios".length) || "/";
-      const target = "https://api-ai-os.hugdu77777.workers.dev" + rest + url.search;
-      const rq = new Request(target, request);
-      const r = env.AIOSAPI ? await env.AIOSAPI.fetch(rq) : await fetch(target, rq);
-      const h = new Headers(r.headers);
-      h.set("Access-Control-Allow-Origin", "*");
-      return new Response(r.body, { status: r.status, headers: h });
-    }
 
     // 2. Documentation Minimaliste Fond Blanc (/docs ou /api/docs)
     const isDocRequest = url.pathname === "/docs" || 
